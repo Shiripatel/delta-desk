@@ -1,5 +1,9 @@
 # Delta Desk handoff
 
+## Contribution workflow
+
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for the current license terms, fork workflow, starter tasks and tests. The [developer reference](DEVELOPMENT.md) covers architecture and configuration. Older entries below describe the policies in effect at the time.
+
 ## 30 December 2026
 
 The current navigation is Home, Heatmap, News, Quant, Screener and Sniper. Quant replaces Research and uses daily bars for a moving average backtest. Screener links filtered stocks to Quant and Analysis. The Research API remains available. Watchlist is still accessible at `/watchlist`.

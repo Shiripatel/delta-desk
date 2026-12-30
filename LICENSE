@@ -8,7 +8,23 @@ You may:
   * view and download the code and run it on your own machine for personal, non-commercial use;
   * quote short excerpts for review, teaching or commentary, with attribution.
 
-You may not, without prior written permission from the copyright holder:
+Contributing to Delta Desk
+
+You may fork this repository on GitHub, make local copies, modify and test the code,
+and publish those changes in a contribution fork or pull request solely to propose,
+review or improve changes for the official Delta Desk project at
+https://github.com/Shiripatel/delta-desk. Keep this notice and all third-party notices
+intact. This permission does not cover distributing an independent version, offering
+a hosted service or reusing the code in another product.
+
+You retain copyright in your original contributions. By submitting a contribution for
+inclusion in Delta Desk, you confirm you have the right to do so and grant Shirish Patel
+a worldwide, perpetual, irrevocable, non-exclusive, royalty-free licence to use, reproduce,
+modify, merge, display and distribute your contribution as part of Delta Desk and to
+permit others to use it under these same terms. This grant is limited to Delta Desk.
+
+Except as expressly permitted above, you may not, without prior written permission
+from the copyright holder:
   * copy, modify, merge, publish, distribute, sublicense or sell the code or any part of it;
   * use the code or its data models, prompts, page designs or agent logic in a product or
     service, whether free or paid;

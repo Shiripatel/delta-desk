@@ -1,111 +1,65 @@
 # Delta Desk
 
-An agentic desk for Indian markets, built for retail: an AI radar and ranking over NSE indices, a
-sector heatmap, a news wire with impact calls, stock analysis, a Quant backtester, a stock screener, and a
-sniper-style F&O desk that runs a typed, risk-checked pipeline in paper mode. Nothing here is investment advice.
+[![CI](https://github.com/Shiripatel/delta-desk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shiripatel/delta-desk/actions/workflows/ci.yml)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB)](pyproject.toml)
+[![Source available](https://img.shields.io/badge/license-source%20available-525866)](LICENSE)
 
-Status: private beta, paper trading only. Source is published to read and follow, all rights reserved (see LICENSE).
+**Screen Indian equities, backtest a trading rule and inspect simulated options trades in one local dashboard.** The default demo uses synthetic prices and a paper broker. You can try it without a brokerage account or API keys.
 
-`docs/STATUS.md` is the hand-off: what exists, what is real, what is next. Read it first.
+[Quick start](#quick-start) · [First contribution](CONTRIBUTING.md) · [Developer reference](docs/DEVELOPMENT.md) · [Report a bug](https://github.com/Shiripatel/delta-desk/issues/new/choose)
 
-## Layout
+![Sniper showing a NIFTY candlestick chart, a simulated options spread and risk limits](docs/images/sniper.png)
 
-```
-deltadesk/            Python package
-  agents/             the sniper pipeline: feed → planner → regime → chain → sniper → strategy → risk → exec
-  analytics/          options maths: Black-76 Greeks and implied vol, chain stats, indicators
-  broker/             broker interface and the paper broker
-  feeds/              synthetic market, Kite and Upstox adapters
-  auth/               Upstox login and token cache
-  markets/            read model behind the pages: universe, quotes and bars, AI ranking and radar, council,
-                      research teams, news wire, fundamentals, technicals, watchlist,
-                      agent chat and language-model providers, logos
-  server/             FastAPI app (page table, JSON API, WebSocket stream), traffic log (traffic.py)
-  beta.py             waitlist, alert rules, WhatsApp / Telegram notifiers
-  cli.py              `deltadesk run` (one synthetic day) and `deltadesk serve`
-web/
-  pages/              one self-contained HTML file per page
-  static/css/         design.css (tokens, three themes, header, tables, cards), ai.css
-  static/js/          common.js (shared helpers), nav.js (theme, beta pill, legal footer), ui.js (logos), ai.js (radar, ranking)
-  static/vendor/      Lightweight Charts
-data/                 runtime state, gitignored: watchlists, waitlist, alerts, caches, traffic log
-docs/                 STATUS (hand-off), ROADMAP, PLAN
-tests/                pytest suite, mirrors the package
-tools/                page_harness.js: runtime smoke test for page scripts against a running server
-.claude/skills/       the design system skill every page follows
+*Sniper in paper mode with synthetic data. The chart shows where an order was considered. The order panel shows that it expired.*
+
+## Quick start
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. From a new terminal, run
+
+```sh
+git clone https://github.com/Shiripatel/delta-desk.git
+cd delta-desk
+uv sync --locked --group dev
+uv run deltadesk serve
 ```
 
-The main pages are `/` (radar and ranking), `/heatmap`, `/news`, `/quant`, `/screener`, `/sniper`, `/analysis#SYMBOL/3m/<tab>`, `/beta`, `/legal`; `/watchlist` is parked (no nav link).
-Quant runs a long/cash simple moving average backtest using daily bars. Signals use the previous close and trades fill at the next open. Screener filters the ranking universe and links each result to Quant. Old `/research` links redirect to `/quant`.
+Open [localhost:8000](http://127.0.0.1:8000/). Leave the terminal running and press Ctrl+C to stop. For the synthetic demo, start with a fresh clone and skip the optional `.env` file. News and other external resources may still need internet access.
 
-Every page shares the same header, nav, ticker, footer and design tokens; the page table lives in
-`deltadesk/server/app.py` (`PAGE_ROUTES`).
+## Try one stock from screen to backtest
 
-## Run it
+1. Open **Screener**, choose NIFTY 50 and search for `INFY`.
+2. Choose **Quant** in the Infosys row. Run the default 10-day and 30-day moving averages, then change the cost per side.
+3. Compare the two return curves and inspect individual entries and exits. The strategy uses the previous close to decide whether to trade at the next open.
 
-```
-uv sync                                          # Python 3.12 and dependencies
-cp .env.example .env                             # optional keys: Upstox, WhatsApp, Telegram, admin token
-DD_QUOTES=yahoo uv run deltadesk serve --port 8000   # real delayed quotes, filings and news; http://127.0.0.1:8000
-uv run deltadesk serve                           # fully synthetic market, works offline
-uv run deltadesk run --fast --auto-approve       # one synthetic range day in the terminal
-```
+Synthetic ranking data and chart bars come from separate generators. Use the demo to explore the workflow. Its results do not measure historical investment performance.
 
-Checks: `uv run ruff check .` and `uv run pytest -q`; CI also parse-checks every page script with node.
+## Explore the desk
 
-Owner lock: on a public host set `DD_OWNER_TOKEN` in `.env`. The kill switch, approve / reject, the sniper desk
-config, watchlist edits and alert rules then answer 401 unless the request carries the token; open
-`/owner?token=…` once in your browser to set the cookie. Everything visitors read stays open. Unset, as on a
-laptop, nothing is locked.
+| Page | What you can inspect |
+| --- | --- |
+| [Market radar](web/pages/home.html) | Index breadth, momentum scores and how the ranking rule is calculated |
+| [Heatmap](web/pages/heatmap.html) | Index weights, sector groups and returns over different periods |
+| [News](web/pages/news.html) | Headlines, linked instruments and the rules behind impact labels |
+| [Screener](web/pages/screener.html) | Sector, score, return and volatility filters with sortable results |
+| [Quant](web/pages/quant.html) | A long-or-cash strategy, buy-and-hold comparison, drawdown and simulated trades |
+| [Sniper](web/pages/sniper.html) | Agent votes, risk checks, executions, open and closed positions, and P&L |
+| [Analysis](web/pages/analysis.html) | Price history, technical indicators and financial statements when available |
 
-## Data
+## Contribute
 
-* Quotes, bars, history: Yahoo Finance public endpoints (about 15 minutes delayed, no account). Upstox
-  adapter is written for real-time once an app key exists (`uv run deltadesk login upstox`).
-* Fundamentals: Yahoo fundamentals time series (annual and quarterly statements, trailing valuation),
-  cached twelve hours under `data/fundamentals/cache`.
-* News: public RSS feeds of Economic Times, Moneycontrol, Mint and Business Standard; impact calls are a
-  lexicon rule (v0) with cues shown.
-* Everything labelled "AI" is a transparent rules model (v0) until it is calibrated. The one exception is the
-  research API when a tool-calling language-model key is set (for example `GROQ_API_KEY`): its agents then choose
-  their tools and make their own calls, inside fixed risk rules, and each row says which one did the thinking.
+[Pick a starter task](CONTRIBUTING.md#starter-tasks), [report a bug](https://github.com/Shiripatel/delta-desk/issues/new/choose) or [propose a feature](https://github.com/Shiripatel/delta-desk/issues/new/choose). A useful first report includes a symbol, timeframe and steps someone can repeat on the synthetic feed.
 
-## Sniper (signal confluence)
+Read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md) before submitting changes. Please report vulnerabilities [privately](SECURITY.md).
 
-Monitor agents each watch one thing on the 3-minute tape and vote long, short or neutral: relative volume,
-EMA 9/21 with VWAP, RSI, the regime call, put-call ratio, yesterday's levels. Drag agents onto the desk on
-`/sniper`; when every agent on the desk agrees (or `k` of `n`, with none against) inside the trading window the
-gate fires one paper order with a stop (1.5 ATR) and a target (2x) on the index, drawn on the live candle chart.
-Set the desk from the page or with `DD_SNIPER_MONITORS` / `DD_SNIPER_REQUIRED`. Paper only; not investment advice.
+## Data and safety
 
-## Agent chat
+- **Paper trading only.** The default account and orders are simulated. Restarting the server starts a new paper session.
+- **Data sources.** Optional Yahoo data may be delayed or incomplete. Scores and news impact labels use rules. See [data sources and limitations](docs/DEVELOPMENT.md#data).
+- **Local use.** Keep the server on loopback. Read endpoints and the event stream can expose account data if you make the server public. See the [security policy](SECURITY.md).
+- Delta Desk is experimental software. Nothing here is investment advice.
 
-The Watchlist page hosts a Fundamental agent and a Technical agent. Set one key in `.env` (free: `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`; paid: `DEEPSEEK_API_KEY`, `OPENAI_API_KEY`; or Ollama locally with `DD_LLM=ollama`) and answers come from that model, grounded in the desk's data for the stock and shaped as one summary line, a table of the numbers that matter and a few short bullets. With no key the agents compose the same shape by rules.
+## License
 
-## Traffic
+Copyright © 2026 Shirish Patel. Delta Desk is **source-available** under a [custom license](LICENSE). It permits personal, non-commercial use and forks for contributing back to this project. Independent redistribution, product reuse and commercial use require written permission.
 
-Page views are logged locally to `data/traffic.jsonl` (salted daily hash of IP and user agent, no
-cookies). With `DD_ADMIN_TOKEN` set, `/admin/traffic?token=…&days=30` returns views and visitors per day,
-top pages, referrers and device mix.
-
-## Deploy
-
-`Dockerfile` builds one container that runs the pipeline and the HTTP / WebSocket server; it listens on
-`$PORT` when the host sets one, else 8000, so any container host works. GitHub Pages cannot host it (it is
-a live server, not static files).
-
-* **Oracle Cloud always-free VM (the launch target):** on a fresh Ubuntu ARM instance run
-  `curl -fsSL https://raw.githubusercontent.com/Shiripatel/delta-desk/main/deploy/oracle/setup.sh | bash`.
-  It installs Docker, opens ports 80 / 443, clones the repository to `/opt/delta-desk`, writes a starter `.env`,
-  starts the app behind Caddy (automatic HTTPS once `SITE_ADDRESS` is a domain) and installs a five-minute
-  pull-based auto-deploy. `data/` lives on the VM disk. See `deploy/oracle/`.
-* **Any other host:** run the image with the `.env` values as environment variables. `/healthz` is the
-  health check (it also reports the cache warmer's progress). Set `DATABASE_URL` to a Postgres (Neon,
-  Supabase, or the host's own) and the waitlist is stored there instead of `data/`; every sign-up is also
-  sent to the owner's Telegram (`DD_OWNER_CHAT`). The server warms its own caches at start and on a timer.
-
-## Licence
-
-Copyright (c) 2026 Shirish Patel. All rights reserved. The code is published for reading and personal,
-non-commercial use; copying it into another product or service needs written permission. See `LICENSE`.
-Lightweight Charts is Apache 2.0 (TradingView). Nothing here is investment advice.
+[TradingView Lightweight Charts](https://www.tradingview.com/lightweight-charts/) is available under the [Apache License 2.0](web/static/vendor/lightweight-charts.LICENSE.txt). See the [upstream notice](web/static/vendor/lightweight-charts.NOTICE.txt). Third-party components and data remain subject to their own terms.
