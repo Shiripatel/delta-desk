@@ -35,8 +35,10 @@ def test_committee_run(tmp_path):
 
 def test_research_routes():
     with _client() as c:
-        page = c.get("/research").text
-        assert 'id="agents"' in page and 'href="/research" aria-current="page"' in page and "/research/run" in page
+        old = c.get("/research?q=INFY", follow_redirects=False)
+        assert old.status_code == 307 and old.headers["location"] == "/quant?q=INFY"
+        assert 'href="/quant" aria-current="page"' in c.get("/quant").text
+        assert 'href="/screener" aria-current="page"' in c.get("/screener").text
         p = c.get("/research/presets").json()
         assert p["presets"][0]["name"] == "investment_committee" and p["presets"][0]["rounds"] == 3 and len(p["examples"]) == 3 and p["llm"] is False  # noqa: E501
         assert c.post("/research/run", json={"query": ""}).status_code == 400

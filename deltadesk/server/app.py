@@ -29,7 +29,7 @@ WEB = ROOT / "web"
 PAGES = WEB / "pages"
 PAGE_ROUTES = {"/": "home.html", "/watchlist": "watchlist.html", "/heatmap": "heatmap.html", "/news": "news.html",
                "/sniper": "sniper.html",
-               "/research": "research.html",
+               "/quant": "quant.html", "/screener": "screener.html",
                "/analysis": "analysis.html", "/beta": "beta.html", "/legal": "legal.html"}
 
 
@@ -206,8 +206,9 @@ def create_app(pipeline: Pipeline, cycles: int | None = None, markets: MarketsSe
         return resp
 
     @app.get("/desk")
-    async def desk_page():   # the council now lives inside the Research page
-        return RedirectResponse("/research", status_code=307)
+    @app.get("/research")
+    async def legacy_quant_page(request: Request):
+        return RedirectResponse("/quant" + ("?" + request.url.query if request.url.query else ""), status_code=307)
 
     @app.get("/chart")
     async def chart_page():

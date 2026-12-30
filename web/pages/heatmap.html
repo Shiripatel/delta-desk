@@ -8,36 +8,38 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500;600&family=JetBrains+Mono:wght@300;400;500&display=swap">
-<script>try{var t=localStorage.getItem('dd.theme');if(t==='dark')t='ink';if(t==='paper'||t==='midnight')t='mist';if(t==='paper'||t==='midnight')t='mist';if(t==='paper'||t==='midnight')t='mist';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dd.theme');if(t==='dark')t='ink';if(t==='paper'||t==='midnight')t='mist';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/static/css/design.css">
 <style>
-.page{padding:18px 20px 28px}
-.page h1{margin:0 0 4px;font:600 22px/1.15 var(--sans);letter-spacing:-.02em}
+.page{padding:0}
+.page h1{margin:0 0 20px;font:600 28px/1.15 var(--sans);letter-spacing:-.02em}
 .page .lead{font-size:12.5px;color:var(--ink-2);margin:0 0 14px}
-.toolrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.toolrow .lbl{font-size:11.5px;color:var(--ink-3)}
+.toolrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+#idx{flex-basis:100%;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.toolrow .lbl{font-size:13px;color:var(--ink-3)}
 .toolrow .meta{margin-left:auto;font-size:11px;color:var(--ink-3)}
 .legend{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-2)}
 .legend i{display:inline-block;width:22px;height:12px;border-radius:2px}
-.tm{position:relative;width:100%;height:calc(100vh - 300px);min-height:520px;background:var(--fill-2);border-radius:10px;overflow:hidden;user-select:none}
+.tm{position:relative;width:100%;height:calc(100vh - 390px);min-height:520px;background:var(--fill-2);border-radius:10px;overflow:hidden;user-select:none}
 .sec{position:absolute;overflow:hidden;border:1px solid var(--bg)}
-.sec .h{position:absolute;left:0;right:0;top:0;height:15px;padding:0 5px;font:600 9.5px/15px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:#E8EAEE;background:rgba(20,22,26,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
-.tile{position:absolute;overflow:hidden;border:1px solid rgba(0,0,0,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;transition:filter .12s}
-.tile:hover{filter:brightness(1.18);z-index:3;outline:2px solid #fff}
-.tile b{font:600 var(--fs,12px)/1.1 var(--sans);letter-spacing:-.01em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.tile small{font:500 calc(var(--fs,12px)*.78)/1.2 var(--sans);opacity:.92;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.sec .h{position:absolute;left:0;right:0;top:0;height:15px;padding:0 5px;font:600 11px/15px var(--sans);letter-spacing:0;text-transform:none;color:var(--map-label);background:var(--map-bar);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.tile{position:absolute;overflow:hidden;border:1px solid var(--map-edge);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--tile-ink-strong);transition:filter .12s}
+.dashboard .tile:focus-visible{outline-offset:-3px;outline-color:var(--tile-ink-strong);z-index:3}
+.tile:hover{filter:brightness(1.18);z-index:3;outline:2px solid var(--tile-ink-strong)}
+.tile b{font:600 var(--fs,12px)/1.1 var(--sans);letter-spacing:-.01em;text-shadow:0 1px 2px var(--map-edge)}
+.dashboard main .tile small{font:500 calc(var(--fs,12px)*.78)/1.2 var(--sans);text-shadow:0 1px 2px var(--map-edge)}
 .tile.tiny b,.tile.tiny small{display:none}
-.tip{position:fixed;z-index:20;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;font-size:11.5px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:none;min-width:190px}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;font-size:11.5px;box-shadow:0 8px 24px var(--map-shadow);display:none;min-width:190px}
 .tip b{font-weight:600;display:block}
 .tip .r{display:flex;justify-content:space-between;gap:12px;color:var(--ink-2)}
 .tip .r span:last-child{color:var(--ink);font-weight:500}
 .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-3);font-size:12.5px}
 </style>
 </head>
-<body>
+<body class="dashboard">
 <header class="top"><div class="wrap">
   <div class="brand"><span aria-hidden="true">✢</span><b>Delta Desk</b><span class="tag">HEATMAP</span></div>
-  <nav class="nav"><a href="/">Home</a><a href="/heatmap" aria-current="page">Heatmap</a><a href="/news">News</a><a href="/research">Research</a><a href="/sniper">Sniper</a></nav>
+  <nav class="nav"><a href="/">Home</a><a href="/heatmap" aria-current="page">Heatmap</a><a href="/news">News</a><a href="/quant">Quant</a><a href="/screener">Screener</a><a href="/sniper">Sniper</a></nav>
   <div class="status">
     <span class="clock num" id="clock">—</span>
   </div>
@@ -46,7 +48,7 @@
 <main class="wrap">
 <div class="ticker" id="ticker"><span class="src">loading indices…</span></div>
 <div class="page">
-  <h1>Heatmap</h1>
+  <div class="intro"><div><h1>Heatmap</h1><p>Tile size shows index weight. Choose a period or score to change the colours.</p></div></div>
   <div class="toolrow">
     <div class="pills" id="idx"><button data-i="NIFTY50" aria-pressed="true">NIFTY 50</button><button data-i="NIFTY100">NIFTY 100</button><button data-i="NIFTYNEXT50">NEXT 50</button><button data-i="BANKNIFTY">BANK NIFTY</button><button data-i="FINNIFTY">FIN NIFTY</button><button data-i="MIDCPNIFTY">MIDCAP SELECT</button><button data-i="SENSEX">SENSEX</button></div>
     <span class="lbl">colour</span>
@@ -79,7 +81,7 @@
   /* colour: diverging red - grey - green, clamped to a range per mode */
   var RANGE={day:3,ret_1m:12,ret_3m:25,score:1};
   function colour(v){if(v==null)return 'hsl(220,6%,42%)';var r=RANGE[mode],x=Math.max(-1,Math.min(1,v/r));
-    if(x>=0)return 'hsl(142,'+(30+52*x)+'%,'+Math.round(44-8*x)+'%)';x=-x;return 'hsl(2,'+(30+50*x)+'%,'+Math.round(44-6*x)+'%)'}
+    if(x>=0)return 'hsl(142,'+(30+52*x)+'%,'+Math.round(34-5*x)+'%)';x=-x;return 'hsl(2,'+(30+50*x)+'%,'+Math.round(39-5*x)+'%)'}
   function value(r){if(mode==='day')return r.quote?r.quote.change_pct:null;var a=ai[r.symbol];if(!a)return null;if(mode==='score')return a.score!=null?(a.score-5.5)/4.5:null;return a[mode]}
   function label(v){if(v==null)return '—';if(mode==='score'){return String(Math.round(v*4.5+5.5))}return pct(v)}
   /* squarified treemap */
@@ -97,18 +99,18 @@
     var html='';squarify(secs,0,0,W,H).forEach(function(S){var name=S.it,list=bySec[name].map(function(r){return {v:r.weight||0.1,it:r}}).sort(function(a,b){return b.v-a.v});
       html+='<div class="sec" style="left:'+S.x+'px;top:'+S.y+'px;width:'+S.w+'px;height:'+S.h+'px"><div class="h">'+esc(name)+'</div>';
       var inner=squarify(list,0,15,S.w,Math.max(1,S.h-15));
-      inner.forEach(function(T){var r=T.it,v=value(r),fs=Math.max(8,Math.min(30,Math.sqrt(T.w*T.h)/5.2)),tiny=T.w<34||T.h<24;
-        html+='<div class="tile'+(tiny?' tiny':'')+'" data-sym="'+esc(r.symbol)+'" style="left:'+T.x+'px;top:'+T.y+'px;width:'+T.w+'px;height:'+T.h+'px;background:'+colour(v)+';--fs:'+fs.toFixed(1)+'px"><b>'+esc(r.symbol)+'</b><small>'+label(v)+'</small></div>'});
+      inner.forEach(function(T){var r=T.it,v=value(r),fs=Math.max(8,Math.min(28,Math.sqrt(T.w*T.h)/5.2,(T.w-6)/(r.symbol.length*.76))),tiny=T.w<34||T.h<24;
+        html+='<a href="/analysis#'+encodeURIComponent(r.symbol)+'/3m" aria-label="'+esc(r.symbol+' '+label(v))+'" class="tile'+(tiny?' tiny':'')+'" data-sym="'+esc(r.symbol)+'" style="left:'+T.x+'px;top:'+T.y+'px;width:'+T.w+'px;height:'+T.h+'px;background:'+colour(v)+';--fs:'+fs.toFixed(1)+'px"><b>'+esc(r.symbol)+'</b><small>'+label(v)+'</small></a>'});
       html+='</div>'});
     box.innerHTML=html;
     var r=RANGE[mode],steps=[-1,-.5,0,.5,1];$('#legend').innerHTML=(mode==='score'?['1','3','5','8','10']:steps.map(function(s){return (s*r>0?'+':'')+(s*r)+'%'})).map(function(t,i){return '<i style="background:'+colour(steps[i]*r)+'" title="'+t+'"></i>'}).join('')+'<span style="margin-left:6px">'+(mode==='score'?'1 sell … 10 buy':'−'+r+' % … +'+r+' %')+'</span>';
     var up=rows.filter(function(x){return (value(x)||0)>0}).length,dn=rows.filter(function(x){return (value(x)||0)<0}).length;
     $('#meta').textContent=rows.length+' stocks · '+up+' up · '+dn+' down · '+(window.__src||'')}
-  function load(){if(loading)return;loading=true;var codes=index==='NIFTY100'?['NIFTY50','NIFTYNEXT50']:[index];
-    Promise.all(codes.map(function(c){return get('/markets/index/'+c)})).then(function(ds){var seen={};rows=[];ds.forEach(function(d){(d.constituents||[]).forEach(function(c){if(seen[c.symbol])return;seen[c.symbol]=1;rows.push(c)})});
+  function load(){if(loading===index)return;var requested=index;loading=index;var codes=index==='NIFTY100'?['NIFTY50','NIFTYNEXT50']:[index];
+    Promise.all(codes.map(function(c){return get('/markets/index/'+c)})).then(function(ds){if(requested!==index)return;var seen={};rows=[];ds.forEach(function(d){(d.constituents||[]).forEach(function(c){if(seen[c.symbol])return;seen[c.symbol]=1;rows.push(c)})});
       if(index==='NIFTY100'){var tot=rows.reduce(function(a,r){return a+(r.weight||0)},0)||1;rows.forEach(function(r){r.weight=(r.weight||0)/tot*100})}
-      loading=false;render()}).catch(function(e){loading=false;$('#tm').innerHTML='<div class="empty">failed: '+esc(e)+'</div>'})}
-  function loadAi(){var codes=index==='NIFTY100'?['NIFTY50','NIFTYNEXT50']:[index];Promise.all(codes.map(function(c){return get('/markets/ai?index='+c+'&limit=500')})).then(function(ds){ai={};ds.forEach(function(d){(d.entries||[]).forEach(function(e){ai[e.symbol]=e})});if(mode!=='day')render()}).catch(function(){})}
+      loading=false;render()}).catch(function(e){if(requested!==index)return;loading=false;$('#tm').innerHTML='<div class="empty">failed: '+esc(e)+'</div>'})}
+  function loadAi(){var requested=index,codes=index==='NIFTY100'?['NIFTY50','NIFTYNEXT50']:[index];Promise.all(codes.map(function(c){return get('/markets/ai?index='+c+'&limit=500')})).then(function(ds){if(requested!==index)return;ai={};ds.forEach(function(d){(d.entries||[]).forEach(function(e){ai[e.symbol]=e})});if(mode!=='day')render()}).catch(function(){})}
   $('#idx').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;index=b.dataset.i;location.hash=index;$$('#idx button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});rows=[];ai={};$('#tm').innerHTML='<div class="empty">loading…</div>';load();loadAi()});
   $('#mode').addEventListener('click',function(e){var b=e.target.closest('button[data-m]');if(!b)return;mode=b.dataset.m;$$('#mode button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});render()});
   $$('#idx button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.i===index))});
@@ -117,8 +119,9 @@
     tip.innerHTML='<b>'+esc(r.name)+' · '+esc(r.symbol)+'</b><div class="r"><span>sector</span><span>'+esc(r.sector||'—')+'</span></div><div class="r"><span>weight</span><span>'+fmt(r.weight||0,2)+' %</span></div><div class="r"><span>LTP</span><span>'+(q.ltp!=null?fmt(q.ltp):'—')+'</span></div><div class="r"><span>day</span><span class="'+cls(q.change_pct||0)+'">'+pct(q.change_pct)+'</span></div><div class="r"><span>1 month</span><span class="'+cls(a.ret_1m||0)+'">'+pct(a.ret_1m)+'</span></div><div class="r"><span>3 months</span><span class="'+cls(a.ret_3m||0)+'">'+pct(a.ret_3m)+'</span></div><div class="r"><span>AI score</span><span>'+(a.score!=null?a.score+' / 10':'—')+'</span></div>';
     tip.style.display='block';var x=e.clientX+14,y=e.clientY+14;if(x+220>window.innerWidth)x=e.clientX-230;if(y+170>window.innerHeight)y=e.clientY-180;tip.style.left=x+'px';tip.style.top=y+'px'});
   $('#tm').addEventListener('mouseleave',function(){tip.style.display='none'});
-  $('#tm').addEventListener('click',function(e){var t=e.target.closest('.tile');if(t)location.href='/analysis#'+encodeURIComponent(t.dataset.sym)+'/3m'});
-  window.addEventListener('resize',function(){clearTimeout(window.__rz);window.__rz=setTimeout(render,120)});
+
+  // Repack tiles when the actual canvas changes, including after a mobile rotation.
+  new ResizeObserver(function(){if(rows.length)render()}).observe($('#tm'));
   DD.ticker({endpoint:'/markets/indices',order:['NIFTY50','BANKNIFTY','FINNIFTY','SENSEX','INDIAVIX'],every:10000});
   load();loadAi();setInterval(function(){if(!document.hidden)load()},10000);setInterval(function(){if(!document.hidden)loadAi()},300000);
 })();

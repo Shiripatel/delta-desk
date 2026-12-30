@@ -11,15 +11,14 @@
 <script>try{var t=localStorage.getItem('dd.theme');if(t==='dark')t='ink';if(t==='paper'||t==='midnight')t='mist';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/static/css/design.css">
 <style>
-.page{padding:40px 20px 48px;display:grid;justify-content:center}
-.box{width:min(460px,100%)}
-.box .eyebrow{text-align:center;margin-bottom:8px}
+.page{padding:var(--section-gap) 0 0;display:grid;grid-template-columns:minmax(0,500px);justify-content:center}
+.box{min-width:0}
 h1{margin:0 0 8px;font:600 26px/1.15 var(--sans);letter-spacing:-.02em;text-align:center}
-.lead{margin:0 0 18px;font-size:13px;color:var(--ink-2);text-align:center;line-height:1.55}
-.form{padding:20px 20px 18px}
+.lead{margin:0 0 18px;font-size:14px;color:var(--ink-2);text-align:center;line-height:1.55}
+.form{padding:var(--space)}
 .field{display:block;margin-bottom:12px;font-size:12px;color:var(--ink-2)}
 .field span{display:flex;justify-content:space-between}
-.field small{color:var(--ink-3)}
+.field small{font-size:11px;color:var(--ink-3)}
 .field input{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--bg);font-size:13.5px;color:var(--ink)}
 .field input:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);border-color:var(--accent-deep)}
 .btn.primary.full{width:100%;padding:11px 14px;font-size:13.5px;margin-top:4px}
@@ -34,22 +33,21 @@ h1{margin:0 0 8px;font:600 26px/1.15 var(--sans);letter-spacing:-.02em;text-alig
 .what svg{flex:0 0 16px;width:16px;height:16px;margin-top:2px;color:var(--accent-deep);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
-<body>
+<body class="dashboard">
 <header class="top"><div class="wrap">
   <div class="brand"><span aria-hidden="true">✢</span><b>Delta Desk</b><span class="tag">BETA</span></div>
-  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/research">Research</a><a href="/sniper">Sniper</a></nav>
+  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/quant">Quant</a><a href="/screener">Screener</a><a href="/sniper">Sniper</a></nav>
   <div class="status"><span class="clock num" id="clock">—</span></div>
 </div></header>
 
 <main class="wrap">
 <div class="page">
   <div class="box">
-    <div class="eyebrow">Private beta</div>
-    <h1>Join the beta</h1>
-    <p class="lead">Delta Desk is an agentic desk for Indian markets: an AI radar over NSE stocks, a news wire with impact calls and research agents. Leave your name and email and we will open the door in small batches.</p>
+    <h1>Join the private beta</h1>
+    <p class="lead">Explore Indian stocks with market news, the stock screener and Quant backtests. Leave your name and email for an invitation as places open.</p>
     <div class="card form">
-      <div class="err" id="err"></div>
-      <div class="ok" id="ok"></div>
+      <div class="err" role="alert" id="err"></div>
+      <div class="ok" role="status" id="ok"></div>
       <form id="wl" novalidate>
         <label class="field"><span>Name</span><input name="name" required maxlength="80" autocomplete="name" placeholder="Your name"></label>
         <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>

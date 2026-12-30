@@ -82,10 +82,10 @@ def test_pages_and_assets():
         assert ta["pivots"]["methods"][0]["name"] == "Classic" and ta["moving_averages"][-1]["period"] == 200
         pe = c.get("/markets/peers/HDFCBANK").json()
         assert pe["sector"] == "Financials" and pe["rows"][0]["self"] and len(pe["rows"]) > 3
-        for page in ("/", "/news", "/research", "/sniper", "/watchlist", "/analysis", "/beta", "/legal", "/heatmap"):
+        for page in ("/", "/news", "/quant", "/screener", "/sniper", "/watchlist", "/analysis", "/beta", "/legal", "/heatmap"):
             body = c.get(page).text
             nav = body[body.index('<nav class="nav">'):body.index("</nav>")]
-            for h in ("/", "/heatmap", "/news", "/research", "/sniper"):
+            for h in ("/", "/heatmap", "/news", "/quant", "/screener", "/sniper"):
                 assert 'href="' + h + '"' in nav, (page, h)
             for h in ("/watchlist", "/desk", "/ipo", "/forex", "/global", "/investors"):   # parked, merged or deleted: out of the nav
                 assert 'href="' + h + '"' not in nav, (page, h)
@@ -107,7 +107,7 @@ def test_pages_and_assets():
         assert c.get("/ipo").status_code == 404 and c.get("/markets/ipo").status_code == 404
         assert 'href="/markets"' not in home and "rdMovers" not in home and 'class="how"' not in home
         desk = c.get("/desk", follow_redirects=False)
-        assert desk.status_code == 307 and desk.headers["location"] == "/research"
+        assert desk.status_code == 307 and desk.headers["location"] == "/quant"
         sn = c.get("/sniper").text
         assert 'id="shelf"' in sn and 'id="gate"' in sn and 'id="order"' in sn and 'id="chart"' in sn and 'id="blotter"' in sn and 'id="kill"' not in sn and 'id="edges"' in sn  # noqa: E501
         cfg = c.get("/sniper/config").json()

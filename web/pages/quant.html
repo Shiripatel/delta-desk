@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<title>Delta Desk · Quant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500;600&family=JetBrains+Mono:wght@300;400;500&display=swap">
+<script>try{var t=localStorage.getItem('dd.theme');if(t==='dark')t='ink';if(t==='paper'||t==='midnight')t='mist';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/static/css/design.css">
+<link rel="stylesheet" href="/static/css/markets.css">
+</head>
+<body class="dashboard">
+<header class="top"><div class="wrap">
+  <div class="brand"><span aria-hidden="true">✢</span><b>Delta Desk</b><span class="tag">Quant</span></div>
+  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/quant" aria-current="page">Quant</a><a href="/screener">Screener</a><a href="/sniper">Sniper</a></nav>
+  <div class="status"><span class="clock num" id="clock">—</span></div>
+</div></header>
+
+<main class="wrap">
+<div class="ticker" id="ticker"><span class="src">loading indices…</span></div>
+
+<div class="intro"><div><h1>Quant</h1><p>Compare a moving average strategy with buying and holding the same stock.</p></div><a class="btn" href="/screener">Find stocks</a></div>
+<div class="lab">
+  <form id="strategy" class="surface">
+    <h2>Strategy settings</h2>
+    <label>Stock symbol<input id="symbol" list="symbols" required maxlength="30" autocomplete="off" value="RELIANCE"></label>
+    <datalist id="symbols"></datalist>
+    <label>History<select id="period"><option value="3m">3 months</option><option value="6m">6 months</option><option value="1y" selected>1 year</option></select></label>
+    <div class="pair"><label>Fast SMA<input id="fast" type="number" min="2" max="199" required value="10"></label><label>Slow SMA<input id="slow" type="number" min="3" max="200" required value="30"></label></div>
+    <label>Cost per side (basis points)<input id="cost" type="number" min="0" max="500" step="0.1" required value="0"></label>
+    <button class="btn primary">Run backtest</button>
+    <p class="help">The strategy holds the stock when the fast average exceeds the slow average. It trades at the next open and holds cash otherwise.</p>
+  </form>
+  <div class="surface results">
+    <div id="message" role="status">Loading price history…</div>
+    <div id="output" hidden>
+      <div class="bar"><h2 id="title"></h2><a id="analysis">Stock analysis</a></div>
+      <div id="source" class="help"></div>
+      <div class="metrics" id="metrics"></div>
+      <div class="legend"><span>Strategy</span><span>Buy and hold</span></div>
+      <div id="curve" role="img" aria-label="Cumulative returns over the test period"></div>
+      <p class="help" id="method"></p>
+    </div>
+  </div>
+</div>
+<section class="surface journal" id="journal" hidden>
+  <div class="bar"><h2>Simulated trades</h2><span id="count"></span></div>
+  <div class="tbl-wrap flush"><table><thead><tr><th>Entry date</th><th class="num">Entry price</th><th>Exit date</th><th class="num">Exit or last price</th><th class="num">Net return</th></tr></thead><tbody id="trades"></tbody></table></div>
+</section>
+</main>
+<footer><div class="wrap"></div></footer>
+<script src="/static/js/common.js"></script>
+<script src="/static/js/ui.js"></script>
+<script src="/static/js/nav.js"></script>
+<script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+<script type="module" src="/static/js/quant.js"></script>
+</body>
+</html>

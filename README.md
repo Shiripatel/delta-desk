@@ -1,8 +1,7 @@
 # Delta Desk
 
 An agentic desk for Indian markets, built for retail: an AI radar and ranking over NSE indices, a
-sector heatmap, a news wire with impact calls, a stock analysis page (fundamental and technical), research
-teams of agents (bull, bear, risk officer, portfolio manager, with the agent council inside), and a
+sector heatmap, a news wire with impact calls, stock analysis, a Quant backtester, a stock screener, and a
 sniper-style F&O desk that runs a typed, risk-checked pipeline in paper mode. Nothing here is investment advice.
 
 Status: private beta, paper trading only. Source is published to read and follow, all rights reserved (see LICENSE).
@@ -36,8 +35,9 @@ tools/                page_harness.js: runtime smoke test for page scripts again
 .claude/skills/       the design system skill every page follows
 ```
 
-Pages and routes: `/` home (radar + ranking), `/heatmap`, `/news`, `/research` (research teams and the
-agent council), `/sniper`, `/analysis#SYMBOL/3m/<tab>`, `/beta`, `/legal`; `/watchlist` is parked (no nav link).
+The main pages are `/` (radar and ranking), `/heatmap`, `/news`, `/quant`, `/screener`, `/sniper`, `/analysis#SYMBOL/3m/<tab>`, `/beta`, `/legal`; `/watchlist` is parked (no nav link).
+Quant runs a long/cash simple moving average backtest using daily bars. Signals use the previous close and trades fill at the next open. Screener filters the ranking universe and links each result to Quant. Old `/research` links redirect to `/quant`.
+
 Every page shares the same header, nav, ticker, footer and design tokens; the page table lives in
 `deltadesk/server/app.py` (`PAGE_ROUTES`).
 
@@ -67,7 +67,7 @@ laptop, nothing is locked.
 * News: public RSS feeds of Economic Times, Moneycontrol, Mint and Business Standard; impact calls are a
   lexicon rule (v0) with cues shown.
 * Everything labelled "AI" is a transparent rules model (v0) until it is calibrated. The one exception is the
-  Research page when a tool-calling language-model key is set (for example `GROQ_API_KEY`): its agents then choose
+  research API when a tool-calling language-model key is set (for example `GROQ_API_KEY`): its agents then choose
   their tools and make their own calls, inside fixed risk rules, and each row says which one did the thinking.
 
 ## Sniper (signal confluence)

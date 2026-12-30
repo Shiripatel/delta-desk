@@ -103,4 +103,4 @@ class PaperBroker:
         unreal = sum(p.pnl for p in self.positions.values())
         return OrderState(ts=snap.ts, mode=mode, open_orders=0, positions=list(self.positions.values()),
                           realised=round(self.realised, 2), unrealised=round(unreal, 2),
-                          fills_today=list(self.fills[-50:]))
+                          fills_today=list(self.fills))

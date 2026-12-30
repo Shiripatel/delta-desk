@@ -11,14 +11,14 @@
 <script>try{var t=localStorage.getItem('dd.theme');if(t==='dark')t='ink';if(t==='paper'||t==='midnight')t='mist';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/static/css/design.css">
 <style>
-.desk{display:grid;grid-template-columns:380px 1fr;min-height:calc(100vh - var(--header-h) - 40px)}
-.desk > *{min-width:0}
+.desk{display:grid;grid-template-columns:380px minmax(0,1fr);gap:var(--space);align-items:start}
+.desk > *{min-width:0;border:1px solid var(--line);border-radius:var(--radius);overflow:clip}
 /* ---- left: the list ---- */
-.side{border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;position:sticky;top:calc(var(--header-h) + 40px);height:calc(100vh - var(--header-h) - 40px)}
+.side{border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;position:sticky;top:calc(var(--sticky-top,64px) + 58px);height:clamp(440px,68dvh,840px)}
 .side .search{position:relative;padding:10px 12px;border-bottom:1px solid var(--line)}
 .side .search input{width:100%;padding:8px 12px 8px 32px;border:1px solid var(--line-2);border-radius:8px;background:var(--bg);font-size:12.5px}
 .side .search .ico{position:absolute;left:22px;top:19px;width:14px;height:14px;color:var(--ink-3);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.side .search kbd{position:absolute;right:22px;top:17px;font:500 10px var(--sans);padding:2px 5px;border:1px solid var(--line-2);border-radius:4px;color:var(--ink-3)}
+.side .search kbd{position:absolute;right:22px;top:17px;font:500 11px var(--sans);padding:2px 5px;border:1px solid var(--line-2);border-radius:4px;color:var(--ink-3)}
 .side .sug{position:absolute;left:12px;right:12px;top:100%;z-index:6;background:var(--card);border:1px solid var(--line-2);border-radius:8px;max-height:280px;overflow:auto;display:none;box-shadow:0 8px 24px rgba(0,0,0,.1)}
 .side .sug button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12.5px}
 .side .sug button:hover{background:var(--fill)}.side .sug button[disabled]{color:var(--ink-3)}
@@ -27,18 +27,18 @@
 .meta button{color:var(--accent-deep);font-size:11.5px}
 .lhead{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--thead);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px}
 .lhead b{font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lhead button,.lhead select{color:var(--ink-3);width:24px;height:24px;border-radius:6px;display:grid;place-items:center}
+.lhead button,.lhead select{color:var(--ink-3);width:32px;height:32px;border-radius:6px;display:grid;place-items:center}
 .lhead button:hover{background:var(--fill-2);color:var(--ink)}
 .lhead svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.lhead select{width:auto;height:24px;padding:0 6px;border:1px solid var(--line-2);background:var(--card);font-size:11px;color:var(--ink-2)}
+.lhead select{width:auto;height:32px;padding:0 6px;border:1px solid var(--line-2);background:var(--card);font-size:11px;color:var(--ink-2)}
 .rows{flex:1;overflow:auto}
 .cols,.row{display:grid;grid-template-columns:minmax(0,1fr) 84px 68px 64px;gap:8px;align-items:center;padding:0 12px 0 10px}
-.cols{height:26px;font-size:10.5px;color:var(--ink-3);letter-spacing:.03em;text-transform:uppercase;border-bottom:1px solid var(--line);background:var(--card)}
+.cols{height:26px;font-size:11px;color:var(--ink-3);letter-spacing:0;border-bottom:1px solid var(--line);background:var(--card)}
 .cols span:not(:first-child),.row .num{text-align:right}
-.row{height:36px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;font-size:12.5px}
+.row{height:44px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;font-size:12.5px}
 .row:hover{background:var(--fill)}
 .row.sel{background:color-mix(in srgb,var(--accent) 12%,transparent)}
-.row .co{display:flex;align-items:center;gap:8px;min-width:0}
+.row .co{display:flex;min-height:34px;padding:0;align-items:center;gap:8px;min-width:0}
 .row .co .logo{width:20px;height:20px;font-size:8px;border-radius:50%;flex:0 0 20px}
 .row .co .logo img{width:20px;height:20px;border-radius:50%}
 .row .co .mono{width:20px;height:20px;font-size:8px;border-radius:50%}
@@ -46,9 +46,9 @@
 .row .last{font-weight:500}
 .row .up{color:var(--good)}.row .dn{color:var(--bad)}
 .row .act{position:absolute;right:8px;top:6px;display:none;gap:4px}
-.row:hover .act{display:flex}
+.row:hover .act,.row:focus-within .act{display:flex}
 .row:hover .pc{visibility:hidden}
-.row .act a,.row .act button{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line-2);color:var(--ink-2);font-size:12px}
+.row .act a,.row .act button{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line-2);color:var(--ink-2);font-size:12px}
 .row .act a:hover,.row .act button:hover{color:var(--ink);border-color:var(--ink-3)}
 .pager{display:flex;align-items:center;border-top:1px solid var(--line);background:var(--card)}
 .pager button{flex:1;padding:10px 0;font-size:12.5px;color:var(--ink-3);border-top:2px solid transparent}
@@ -57,7 +57,7 @@
 .empty{padding:24px 16px;text-align:center;font-size:12.5px;color:var(--ink-3)}
 .msg{padding:4px 14px;font-size:11px;color:var(--bad);min-height:14px}
 /* ---- centre: the agent ---- */
-.centre{display:flex;flex-direction:column;background:var(--bg)}
+.centre{display:flex;flex-direction:column;background:var(--card);height:clamp(440px,68dvh,840px)}
 .chead{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
 .chead .who{display:flex;align-items:center;gap:10px;min-width:0}
 .chead .logo{width:34px;height:34px;font-size:12px}
@@ -67,7 +67,7 @@
 .chead .px small{font:500 11.5px var(--sans);margin-left:6px}
 .chead .px small.up{color:var(--good)}.chead .px small.dn{color:var(--bad)}
 .chead .right{margin-left:auto;display:flex;gap:8px;align-items:center}
-.chead .stats{display:flex;gap:14px;font-size:11px;color:var(--ink-3)}
+.chead .stats{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--ink-3)}
 .chead .stats b{font-weight:600;color:var(--ink-2)}
 .chead .stats .up{color:var(--good)}.chead .stats .dn{color:var(--bad)}
 .modes{display:flex;gap:10px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
@@ -77,7 +77,7 @@
 .m{max-width:min(760px,96%);padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.55;white-space:pre-wrap}
 .m.user{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
 .m.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
-.m.bot .tag{display:block;font-size:10.5px;color:var(--ink-3);margin-top:8px}
+.m.bot .tag{display:block;font-size:11px;color:var(--ink-3);margin-top:8px}
 .m.bot table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}
 .m.bot th{text-align:left;font-weight:600;font-size:11px;color:var(--ink-2);padding:6px 8px;border-bottom:1px solid var(--line-2);background:var(--thead)}
 .m.bot td{padding:6px 8px;border-bottom:1px solid var(--line)}
@@ -92,27 +92,37 @@
 .chips button{padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;font-size:12px;color:var(--ink-2);background:var(--card)}
 .chips button:hover{color:var(--ink);border-color:var(--ink-3)}
 .ask{display:flex;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--card)}
-.ask input{flex:1;padding:10px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg);font-size:13px}
+.ask input{flex:1;min-width:0;padding:10px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg);font-size:13px}
 .ask button{padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600}
 .ask button[disabled]{opacity:.5}
 .cnote{padding:6px 20px 10px;font-size:11px;color:var(--ink-3);background:var(--card)}
 .welcome{margin:auto;text-align:center;max-width:460px;color:var(--ink-2);font-size:13px}
 .welcome b{display:block;font:600 16px/1.3 var(--sans);color:var(--ink);margin-bottom:6px}
-@media (max-width:900px){.desk{grid-template-columns:1fr}.side{position:static;height:auto;max-height:52vh;border-right:0;border-bottom:1px solid var(--line)}.chead .right{margin-left:0}}
+@media (max-width:900px){.desk{grid-template-columns:1fr}.side{position:static;height:auto;max-height:60dvh;min-height:350px;border-bottom:1px solid var(--line)}.chead .right{margin-left:0}}
+.modes a{white-space:nowrap}
+.meta button,.lhead button{min-height:32px}
+@media(max-width:500px){
+  .cols,.row{grid-template-columns:minmax(0,1fr) 70px 52px 54px;gap:4px;padding-inline:6px;font-size:11px}
+  .chead,.modes,.chat,.ask{padding:12px}
+  .side .search kbd,.row .co .logo{display:none}
+  .lhead select{max-width:106px}
+  .side .search input{padding-right:6px}
+}
 </style>
 </head>
-<body>
+<body class="dashboard">
 <header class="top"><div class="wrap">
   <div class="brand"><span aria-hidden="true">✢</span><b>Delta Desk</b><span class="tag">WATCHLIST</span></div>
-  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/research">Research</a><a href="/sniper">Sniper</a></nav>
+  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/quant">Quant</a><a href="/screener">Screener</a><a href="/sniper">Sniper</a></nav>
   <div class="status"><span class="clock num" id="clock">—</span></div>
 </div></header>
 
 <main class="wrap">
 <div class="ticker" id="ticker"><span class="src">loading indices…</span></div>
+<div class="intro"><h1>Watchlist</h1></div>
 <div class="desk">
   <aside class="side">
-    <div class="search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search eg: infy, nifty, gold, usdinr" autocomplete="off"><kbd>Ctrl K</kbd><div class="sug" id="sug"></div></div>
+    <div class="search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input aria-label="Search instruments to add" id="q" placeholder="Search eg: infy, nifty, gold, usdinr" autocomplete="off"><kbd>Ctrl K</kbd><div class="sug" id="sug"></div></div>
     <div class="meta"><span>Watchlist <b id="listNo">1</b> (<b id="cnt">0</b> / 50)</span><button id="newList">+ New list</button></div>
     <div class="lhead"><b id="listName">—</b><select id="preset" title="Load a preset into a new list"><option value="">preset…</option></select><button id="rename" title="Rename list"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button><button id="del" title="Delete list"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
     <div class="msg" id="msg"></div>
@@ -160,7 +170,7 @@
   function renderList(){if(!data)return;var n=name(),rs=rows(),ns=names();
     $('#listNo').textContent=ns.indexOf(n)+1;$('#cnt').textContent=rs.length;$('#listName').textContent=n+' ('+rs.length+')';
     $('#rows').innerHTML=rs.length?rs.map(function(r){var q=r.quote||{},d=dec(r),c=q.change_pct,k=cls(c||0);
-      return '<div class="row'+(r.key===sel?' sel':'')+'" data-key="'+esc(r.key)+'" title="'+esc(r.name)+'"><span class="co">'+logo(r)+'<span class="sym">'+esc(r.key.replace(/^FUT:[A-Z0-9]+:/,''))+'</span></span><span class="num last">'+(q.ltp!=null?fmt(q.ltp,d):'—')+'</span><span class="num '+k+'">'+(q.change!=null?(q.change>0?'+':'')+fmt(q.change,d):'—')+'</span><span class="num pc '+k+'">'+pct(c)+'</span>'+
+      return '<div class="row'+(r.key===sel?' sel':'')+'" data-key="'+esc(r.key)+'" title="'+esc(r.name)+'"><button type="button" class="co" title="View stock">'+logo(r)+'<span class="sym">'+esc(r.key.replace(/^FUT:[A-Z0-9]+:/,''))+'</span></button><span class="num last">'+(q.ltp!=null?fmt(q.ltp,d):'—')+'</span><span class="num '+k+'">'+(q.change!=null?(q.change>0?'+':'')+fmt(q.change,d):'—')+'</span><span class="num pc '+k+'">'+pct(c)+'</span>'+
         '<span class="act"><a href="/analysis#'+esc(r.key)+'/3m/fundamental" title="Open analysis">↗</a><button data-rm="'+esc(r.key)+'" title="Remove">✕</button></span></div>'}).join(''):
       '<div class="empty"><b>'+esc(n)+' is empty.</b><br>Search above to add symbols, or load a preset.</div>';
     $('#pager').innerHTML=ns.map(function(x,i){return '<button data-list="'+esc(x)+'" aria-pressed="'+(x===n)+'" title="'+esc(x)+'">'+(i+1)+'</button>'}).join('')+'<button class="add" id="pagerAdd" title="New list">+</button>';

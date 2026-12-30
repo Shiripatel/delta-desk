@@ -1,20 +1,31 @@
-# Delta Desk — where we are (start here tomorrow)
+# Delta Desk handoff
+
+## 30 December 2026
+
+The current navigation is Home, Heatmap, News, Quant, Screener and Sniper. Quant replaces Research and uses daily bars for a moving average backtest. Screener links filtered stocks to Quant and Analysis. The Research API remains available. Watchlist is still accessible at `/watchlist`.
+
+Sniper shows the chart alongside the decision and risk panels. Trade activity shows executions, open positions and closed quantities for the current paper session. Restarting the server starts a fresh paper session. No Kite account is connected.
+
+All ten pages use the shared dashboard styles in `web/static/css/design.css`. Quant and Screener also use `web/static/css/markets.css`. Browser checks used synthetic data. Live broker execution was outside the scope of this update.
+
+## Continue on another PC
+
+Run these commands from the repository root with uv and a recent Node.js installed.
+
+```sh
+uv sync --group dev
+uv run pytest -q
+node --test tests/backtest.test.mjs
+uv run deltadesk serve --port 8000
+```
+
+Open http://127.0.0.1:8000/ in a browser. A fresh clone uses synthetic prices and paper trading by default. The optional Windows launcher `tools/serve.cmd` uses Yahoo quotes. Credentials, local watchlists, saved runs, paper session state and generated review images do not transfer through Git.
+
+## Earlier project notes
+
+The entries below describe previous versions. Use the current navigation and startup instructions above.
 
 Updated: 2026-11-25 (Sniper blotter and live chart, kill switch off the page, Watchlist parked, unused pages / routes / modules deleted, five-link nav). 22 Nov: (second pass: Agents merged into Research, IPO deleted, News chat removed, Research agentic behind a Groq key, Sniper on the site theme, six-link nav; first cleanup pass: text cut on every nav page, one-line footer; Sniper kept, to be redesigned). 21 Nov: (Research page: a port of Vibe-Trading's Investment Committee swarm, at the user's request and as an exception to the page freeze; nav is seven links). 19 Nov: (Sniper rebuilt with one line per agent after a check of every page found no runtime breakage; agentic-repo review in docs/UX_REVIEW.md; favicon). 18 Nov: local launch with a six-page nav, IPO / Forex / Global / Investors parked, Home trimmed, phone layout fixed, one-click `tools/serve.cmd`. Earlier the same day: reevaluation, owner lock, calendar samples relative to today, the AI score's measured track record (which says the rule has no edge). Repo: https://github.com/Shiripatel/delta-desk · branch `main` · CI green.
-
-## Resume in three commands
-
-```
-cd C:\Users\shiri\Downloads\delta-desk
-uv run pytest -q                                   # 56 tests
-tools\serve.cmd                                    # or: set DD_QUOTES=yahoo && uv run deltadesk serve --speed 120 ; then http://127.0.0.1:8000/
-```
-
-Local hosting (18 Nov 2026): the site runs on this machine at http://127.0.0.1:8000/ from `tools/serve.cmd` (double-click; it writes a
-`.env` with `DD_QUOTES=yahoo` if none exists). The user's plan: check it locally first, then launch the integrated site; the Oracle kit
-is ready for that step.
-
-Tell Claude: "read docs/STATUS.md and continue with the next item" — this file is the memory.
 
 ## Reevaluation, 18 Nov 2026
 

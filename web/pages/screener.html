@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<title>Delta Desk · Screener</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500;600&family=JetBrains+Mono:wght@300;400;500&display=swap">
+<script>try{var t=localStorage.getItem('dd.theme');if(t==='dark')t='ink';if(t==='paper'||t==='midnight')t='mist';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/static/css/design.css">
+<link rel="stylesheet" href="/static/css/markets.css">
+</head>
+<body class="dashboard">
+<header class="top"><div class="wrap">
+  <div class="brand"><span aria-hidden="true">✢</span><b>Delta Desk</b><span class="tag">Screener</span></div>
+  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/quant">Quant</a><a href="/screener" aria-current="page">Screener</a><a href="/sniper">Sniper</a></nav>
+  <div class="status"><span class="clock num" id="clock">—</span></div>
+</div></header>
+
+<main class="wrap">
+<div class="ticker" id="ticker"><span class="src">loading indices…</span></div>
+
+<div class="intro"><div><h1>Screener</h1><p>Filter stocks by sector, momentum and risk, then test a symbol in Quant.</p></div><button id="reset" class="btn">Reset filters</button></div>
+<section class="surface">
+  <form id="filters">
+    <label>Universe<select id="universe"><option value="NIFTY50">NIFTY 50</option><option value="NIFTYNEXT50">NIFTY Next 50</option><option value="BANKNIFTY">Bank NIFTY</option><option value="SENSEX">SENSEX</option><option value="">All tracked stocks</option></select></label>
+    <label>Stock<input id="query" type="search" placeholder="Symbol or name"></label>
+    <label>Sector<select id="sector"><option value="">All sectors</option></select></label>
+    <label>Min score<select id="score"><option value="0">Any score</option><option value="5">5 and above</option><option value="7">7 and above</option><option value="9">9 and above</option></select></label>
+    <label>Min 3M return (%)<input id="momentum" type="number" step="any" placeholder="No minimum"></label>
+    <label>Max volatility (%)<input id="vol" type="number" min="0" step="any" placeholder="No maximum"></label>
+  </form>
+  <div class="bar"><h2 id="matches" aria-live="polite">Loading stocks…</h2><span class="help" id="source"></span></div>
+  <div class="tbl-wrap flush"><table id="stocks"><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="help foot">Score runs from 1 to 10 using the desk’s momentum rules. Volatility is annualised. Drawdown measures the largest decline from a previous high in the price history.</p>
+</section>
+</main>
+<footer><div class="wrap"></div></footer>
+<script src="/static/js/common.js"></script>
+<script src="/static/js/ui.js"></script>
+<script src="/static/js/nav.js"></script>
+<script type="module" src="/static/js/screener.js"></script>
+</body>
+</html>
