@@ -8,6 +8,16 @@ Sniper shows the chart alongside the decision and risk panels. Trade activity sh
 
 All ten pages use the shared dashboard styles in `web/static/css/design.css`. Quant and Screener also use `web/static/css/markets.css`. Browser checks used synthetic data. Live broker execution was outside the scope of this update.
 
+### Research desk preset (TradingAgents 1.0 shape)
+
+TauricResearch/TradingAgents was rewritten in Nov 2026 (v1.0, TypeScript, Apache-2.0). The old bull/bear, trader and risk-debate graph is gone. The new version has a main agent that plans the research and four specialists that work in parallel (equity research, macro strategy, quant research, risk analysis), with sources and a saved rating. Quant → Research now offers that shape as a second team, **Research desk**, which is the page default. The Investment committee is still available.
+
+* `deltadesk/markets/research.py`, preset `research_desk`: Lead · plan (one question per specialist) → Equity, Macro, Quant and Risk in parallel → Lead · rating. Each specialist scores −2..+2. The desk score is equity + macro + quant (−6..+6). The rating is on five points: buy ≥ +3, overweight +1..+2, hold 0, underweight −1..−2, sell ≤ −3. Rules cap the rating at hold when risk analysis opposes. Buy gets the full size cap, overweight half. Stop, target and size cap use the same volatility rules as the committee. The decision carries `sources`: every tool call, its agent and its one-line result.
+* New tools: `macro_regime` (NIFTY 50 against its 200-day average, 3-month return, India VIX, the stock's 3-month return against the index and its sector peers) and `factor_stats` (beta and correlation to NIFTY 50, 12-1 momentum, 20-day z-score).
+* Both modes work as before. With a tool-calling model, each agent picks its tools and returns its score, stance or rating in a json block, and the rules still apply. Without one, everything is rules v0. The desk has not been run against a real model yet. No key is set here.
+* Page: a Team select above the symbol. The plan placeholder is built from `/research/presets`, where each agent now has an `ask` question. A desk run shows Rating, Desk score, Confidence and Size cap, and a closed Sources fold under the agents. Recent reports and Compare show the rating. Tests: `test_research_desk_run` and `test_research_desk_model_rating_capped_by_risk`.
+* Like every "AI" label here, the rating has no track record. It needs the walk-forward scoring (next-up item 1) before it can be called anything more than rules v0.
+
 ## Continue on another PC
 
 Run these commands from the repository root with uv and a recent Node.js installed.

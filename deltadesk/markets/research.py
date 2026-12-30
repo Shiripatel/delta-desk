@@ -6,6 +6,11 @@ are ready, every agent calls named tools and its report is handed to the tasks d
 their Investment Committee: a bull-side and a bear-side researcher work in parallel, the chief risk officer
 reviews both, the portfolio manager rules. Required outputs per agent follow that preset.
 
+The second preset, Research Desk, follows the shape of TauricResearch/TradingAgents 1.0 (Apache-2.0): a lead agent
+plans the research, four specialists (equity research, macro strategy, quant research, risk analysis) work in
+parallel, and the lead rates the stock on a five-point scale (buy, overweight, hold, underweight, sell) with the
+sources every number came from. Only the shape is ported; the prompts, tools and rules are Delta Desk's own.
+
 What differs here: the tools read Delta Desk's own read model (bars, technicals, filings, peers, wire, council).
 
 Two modes. With a tool-calling language model configured (llm.py: Groq, OpenRouter, DeepSeek, OpenAI) each agent is
@@ -60,21 +65,65 @@ PRESETS: dict[str, dict] = {
             {"id": "task-decision", "agent_id": "portfolio_manager", "depends_on": ["task-risk"]},
         ],
     },
+    "research_desk": {
+        "title": "Research Desk",
+        "description": "Lead plans → equity, macro, quant and risk in parallel → rating with sources.",
+        "agents": [
+            {"id": "research_lead", "role": "Lead · plan", "ask": "Which questions decide this stock?",
+             "tools": ["get_market_data", "council_vote"],
+             "brief": "Plan the research: one question for each specialist, built on what the price and the council already say. Sections: "  # noqa: E501
+                      "Starting point; Questions for equity, macro, quant and risk."},
+            {"id": "equity_research", "role": "Equity Research", "ask": "Are quality, growth and valuation better than peers?",
+             "tools": ["get_financial_statements", "peer_comparison", "get_stock_news"],
+             "brief": "Judge the business: quality, growth, valuation against sector peers, news. Sections: Verdict; Quality; Growth; "
+                      "Valuation vs peers; News."},
+            {"id": "macro_strategy", "role": "Macro Strategy", "ask": "Does the market and sector regime help or hurt?",
+             "tools": ["macro_regime"],
+             "brief": "Judge the backdrop: index trend, volatility regime, the stock's strength against its index and its sector. "
+                      "Sections: Verdict; Index regime; Volatility; Relative strength."},
+            {"id": "quant_research", "role": "Quant Research", "ask": "Do returns, trend and factors favour owning it?",
+             "tools": ["get_market_data", "technical_indicators", "factor_stats"],
+             "brief": "Judge the numbers: momentum, trend, mean reversion, beta and correlation to the index. Sections: Verdict; "
+                      "Momentum & trend; Mean reversion; Beta & correlation."},
+            {"id": "risk_analysis", "role": "Risk Analysis", "ask": "What could make this position lose, and how much?",
+             "tools": ["risk_metrics", "get_stock_news"],
+             "brief": "Judge what could make a position lose: tail loss, drawdown, volatility, bad news. Sections: Verdict; Loss scenarios; "  # noqa: E501
+                      "Tail risk; Sizing & stop."},
+            {"id": "research_rating", "role": "Lead · rating", "ask": "What is the rating, and which sources carry it?",
+             "tools": ["council_vote"],
+             "brief": "Rate the stock from the four specialist reports. Sections: Rating; What carried it; What argues against; Sizing; "
+                      "Review triggers."},
+        ],
+        "tasks": [
+            {"id": "task-plan", "agent_id": "research_lead", "depends_on": []},
+            {"id": "task-equity", "agent_id": "equity_research", "depends_on": ["task-plan"]},
+            {"id": "task-macro", "agent_id": "macro_strategy", "depends_on": ["task-plan"]},
+            {"id": "task-quant", "agent_id": "quant_research", "depends_on": ["task-plan"]},
+            {"id": "task-riskdesk", "agent_id": "risk_analysis", "depends_on": ["task-plan"]},
+            {"id": "task-rating", "agent_id": "research_rating", "depends_on": ["task-plan", "task-equity", "task-macro", "task-quant", "task-riskdesk"]},  # noqa: E501
+        ],
+    },
 }
+for _a, _q in zip(PRESETS["investment_committee"]["agents"], ("Where do price trends, filings and news support the stock?",
+                  "What could weaken the case or lead to losses?", "How large have the drawdowns been, and how much exposure could they justify?",  # noqa: E501
+                  "How do the two cases compare after accounting for risk?"), strict=True):
+    _a["ask"] = _q
+RATINGS = ("sell", "underweight", "hold", "overweight", "buy")
 EXAMPLES = [
     {"category": "Research teams", "title": "Investment Committee on HDFC Bank", "desc": "Bull and bear debate, risk review, PM call.", "query": "HDFCBANK"},  # noqa: E501
     {"category": "Research teams", "title": "Should the desk own Reliance?", "desc": "Four agents, one typed decision.", "query": "Reliance"},  # noqa: E501
     {"category": "Research teams", "title": "Stress-test the case for TCS", "desc": "VaR, drawdown, stop and size cap.", "query": "TCS"},
+    {"category": "Research desk", "title": "Rate Infosys", "desc": "Plan, four specialists, one rating with sources.", "query": "INFY", "preset": "research_desk"},  # noqa: E501
 ]
 SYSTEM = (
-    "You are the {role} on Delta Desk's investment committee for Indian markets. {brief}\n"
+    "You are the {role} on Delta Desk's {team} for Indian markets. {brief}\n"
     "Write ONLY from the DATA block (JSON). Quote the numbers you use; if something is not in the data, say it is unavailable. "
     "The fields under 'computed' are final: restate them exactly, never change a stance, size, stop, target or confidence.\n"
     "FORMAT: markdown. One bold label per section (e.g. **Bull thesis bullets**) followed by 1 to 4 short bullets, each under 22 words. "
     "No headings, no preamble, no closing line. Under 220 words."
 )
 AGENT_SYSTEM = (
-    "You are the {role} on Delta Desk's investment committee, researching {name} ({target}, {sector}) on the Indian market. {brief}\n"
+    "You are the {role} on Delta Desk's {team}, researching {name} ({target}, {sector}) on the Indian market. {brief}\n"
     "You have tools that read the desk's data for this stock. Decide which you need and call them before you answer; "
     "call a tool once, never guess a number. Use only numbers the tools or the upstream reports gave you; if something is missing, say so.\n"  # noqa: E501
     "{rule}\n"
@@ -84,20 +133,35 @@ AGENT_SYSTEM = (
 OUT = {"bull_advocate": '{"points": [{"text": "evidence with its number", "weight": 2}]}',
        "bear_advocate": '{"points": [{"text": "risk with its number", "weight": 2}]}',
        "risk_officer": '{"stance": "support" | "conditional support" | "oppose"}',
-       "portfolio_manager": '{"action": "long" | "wait" | "avoid", "confidence": 0-100}'}
+       "portfolio_manager": '{"action": "long" | "wait" | "avoid", "confidence": 0-100}',
+       "research_lead": '{"questions": {"equity": "...", "macro": "...", "quant": "...", "risk": "..."}}',
+       "equity_research": '{"score": -2 to 2, "points": [{"text": "evidence with its number", "weight": 2}]}',
+       "macro_strategy": '{"score": -2 to 2, "points": [{"text": "evidence with its number", "weight": 1}]}',
+       "quant_research": '{"score": -2 to 2, "points": [{"text": "evidence with its number", "weight": 1}]}',
+       "risk_analysis": '{"stance": "support" | "conditional support" | "oppose", "points": [{"text": "loss scenario with its number", "weight": 2}]}',  # noqa: E501
+       "research_rating": '{"rating": "buy" | "overweight" | "hold" | "underweight" | "sell", "confidence": 0-100}'}
+_SCORE = "Your judgement is the score: +2 clearly favours owning it, -2 clearly against, 0 mixed or missing data. List up to 5 points; do not pad."  # noqa: E501
 RULE = {"bull_advocate": "In the json, list up to 6 points for the long case: weight 2 for strong evidence, 1 for moderate. Do not pad; weak cases get few points.",  # noqa: E501
         "bear_advocate": "In the json, list up to 6 points against owning it: weight 2 for a serious risk, 1 for a moderate one. Do not pad.",  # noqa: E501
         "risk_officer": "Sizing is fixed by the desk and must be stated, not changed: stop distance is the larger of 5 % and 1.65 x daily volatility x sqrt(10); "  # noqa: E501
                         "size cap is the smaller of 10 % and 100 / stop distance, and zero if you oppose. Your judgement is the stance.",
         "portfolio_manager": "The size cap, stop and target come from the risk review and are final. Your judgement is the action and how confident you are (0-100). "  # noqa: E501
-                             "You cannot go long if the risk officer opposes."}
+                             "You cannot go long if the risk officer opposes.",
+        "research_lead": "Do not judge the stock yet. Ask one question per specialist that the data can answer.",
+        "equity_research": _SCORE, "macro_strategy": _SCORE, "quant_research": _SCORE,
+        "risk_analysis": "Sizing is fixed by the desk and must be stated, not changed: stop distance is the larger of 5 % and 1.65 x daily volatility x sqrt(10); "  # noqa: E501
+                         "size cap is the smaller of 10 % and 100 / stop distance, and zero if you oppose. Your judgement is the stance.",
+        "research_rating": "The specialists' scores sum to the desk score (-6 to +6 from equity, macro and quant). Your judgement is the rating and "  # noqa: E501
+                           "confidence; you cannot rate above hold when risk analysis opposes. Name the tool behind each number you cite."}
 TOOL_DESC = {"get_market_data": "Price now, 1m / 3m / 1y returns, 50- and 200-day averages, 52-week range.",
              "technical_indicators": "Daily technical read: overall verdict, moving averages, RSI, ADX, MACD, verdict per timeframe.",
              "get_financial_statements": "Filings snapshot: P/E, P/B, EV/EBITDA, ROE, ROCE, debt, margins, 3-year growth, pros and cons.",
              "get_stock_news": "Latest headlines tagged to this stock with a good / bad / no-impact call each.",
              "risk_metrics": "Realised volatility, 1-day 95 % VaR and CVaR, max drawdown, worst day, distance from the high.",
              "peer_comparison": "Sector peers and their median P/E.",
-             "council_vote": "The desk's ten rule agents voting on this stock at a 3-month horizon: stance and score."}
+             "council_vote": "The desk's ten rule agents voting on this stock at a 3-month horizon: stance and score.",
+             "macro_regime": "NIFTY 50 trend (200-day average, 3-month return), India VIX, the stock's 3-month strength against the index and its sector peers.",  # noqa: E501
+             "factor_stats": "Beta and correlation to NIFTY 50 over a year, 12-1 month momentum, 20-day z-score."}
 MAX_TURNS = 6
 LAYERS_MAX = 8
 MAX_ACTIVE = 3
@@ -159,7 +223,7 @@ class Research:
     # ---- public --------------------------------------------------------------------------------------
     def presets(self) -> dict:
         return {"presets": [{"name": k, "title": p["title"], "description": p["description"],
-                             "agents": [{"id": a["id"], "role": a["role"]} for a in p["agents"]], "rounds": len(layers(p["tasks"]))}
+                             "agents": [{"id": a["id"], "role": a["role"], "ask": a["ask"]} for a in p["agents"]], "rounds": len(layers(p["tasks"]))}  # noqa: E501
                             for k, p in PRESETS.items()],
                 "examples": EXAMPLES, "model": self.llm.label(), "llm": self.llm.available, "agentic": self.llm.supports_tools}
 
@@ -216,7 +280,7 @@ class Research:
         with self._lock:
             rows = sorted(self._runs.values(), key=lambda r: -r["created"])[:limit]
             return [{"id": r["id"], "target": r["target"], "name": r["name"], "title": r["title"], "status": r["status"], "created": r["created"],  # noqa: E501
-                     "action": (r.get("decision") or {}).get("action"), "confidence": (r.get("decision") or {}).get("confidence")} for r in rows]  # noqa: E501
+                     "preset": r["preset"], "rating": (r.get("decision") or {}).get("rating"), "action": (r.get("decision") or {}).get("action"), "confidence": (r.get("decision") or {}).get("confidence")} for r in rows]  # noqa: E501
 
     @staticmethod
     def _view(r: dict) -> dict:
@@ -274,6 +338,9 @@ class Research:
                     list(ex.map(work, layer))
             last = results[p["tasks"][-1]["id"]]
             run["decision"] = last.get("decision")
+            if run["decision"] is not None and run["preset"] == "research_desk":   # citations: every tool call that fed the rating
+                run["decision"]["sources"] = [{"agent": state[a["id"]]["role"], "tool": s["tool"], "status": s["status"], "preview": s["preview"]}  # noqa: E501
+                                              for a in p["agents"] for s in state[a["id"]]["steps"]]
             run["report"] = "\n\n".join(f"## {a['role']}\n\n{state[a['id']]['report']}" for a in reversed(p["agents"])) + "\n\nNot investment advice."  # noqa: E501
             run["status"] = "completed"
         except Exception as exc:  # noqa: BLE001
@@ -285,10 +352,10 @@ class Research:
         """The model drives: it picks tools, reads what they return, then writes the report and its judgement."""
         schemas = [{"type": "function", "function": {"name": k, "description": v, "parameters": {"type": "object", "properties": {}}}}
                    for k, v in TOOL_DESC.items()]
-        ask = f"Research {run['name']} ({run['target']}) and report to the committee."
+        ask = f"Research {run['name']} ({run['target']}) and report to the {run['title'].lower()}."
         for k, v in upstream.items():
             ask += f"\n\nUPSTREAM {k} ({v['line']}):\n{v['text'][:1500]}\nCOMPUTED: {json.dumps(v.get('computed', {}), default=str)[:900]}"
-        msgs: list[dict] = [{"role": "system", "content": AGENT_SYSTEM.format(role=spec["role"], brief=spec["brief"], name=run["name"], target=run["target"],  # noqa: E501
+        msgs: list[dict] = [{"role": "system", "content": AGENT_SYSTEM.format(role=spec["role"], brief=spec["brief"], name=run["name"], target=run["target"], team=run["title"].lower(),  # noqa: E501
                                                                            sector=run["sector"] or "no sector", rule=RULE[spec["id"]], out=OUT[spec["id"]])},  # noqa: E501
                             {"role": "user", "content": ask}]
         data: dict[str, dict] = {}
@@ -343,8 +410,8 @@ class Research:
                  "points": res.get("points", []), "tools": {k: {x: y for x, y in v.items() if x != "raw"} for k, v in data.items()},
                  "upstream": {k: {"line": v["line"], "points": v.get("points", []), "computed": v.get("computed", {})} for k, v in upstream.items()}}  # noqa: E501
         try:
-            text = self.llm.chat(SYSTEM.format(role=spec["role"], brief=spec["brief"]) + "\n\nDATA:\n" + json.dumps(block, ensure_ascii=False, default=str),  # noqa: E501
-                                 [{"role": "user", "content": f"Write your committee report on {run['name']} ({run['target']})."}], max_tokens=600).strip()  # noqa: E501
+            text = self.llm.chat(SYSTEM.format(role=spec["role"], brief=spec["brief"], team=run["title"].lower()) + "\n\nDATA:\n" + json.dumps(block, ensure_ascii=False, default=str),  # noqa: E501
+                                 [{"role": "user", "content": f"Write your report on {run['name']} ({run['target']})."}], max_tokens=600).strip()  # noqa: E501
             return text or res["text"]
         except LLMError:
             return res["text"]
@@ -436,8 +503,66 @@ def t_council(m, sym: str, memo: dict) -> dict:
             "preview": f"council at 3 months: {v['stance']} {v['score']:+.2f}"}
 
 
+INDEX = "NIFTY50"
+
+
+def _rets(c: list[float]) -> list[float]:
+    return [b / a - 1 for a, b in zip(c[:-1], c[1:], strict=False) if a]
+
+
+def _r(c: list[float], n: int) -> float | None:
+    return round((c[-1] / c[-n - 1] - 1) * 100, 1) if len(c) > n and c[-n - 1] else None
+
+
+def t_macro(m, sym: str, memo: dict) -> dict:
+    ix = [b["close"] for b in m.bars(INDEX, "1y")["bars"] if b.get("close")]
+    c = _closes(m, sym, memo)
+    if len(ix) < 60 or len(c) < 64:
+        return {"available": False, "preview": "not enough index or stock bars"}
+    sma200 = sum(ix[-200:]) / min(200, len(ix))
+    vix = m.quotes.quotes(["INDIAVIX"]).get("INDIAVIX")
+    peers = m.peers(sym, limit=5)
+    rel = []
+    for r in peers["rows"][1:]:
+        pc = [b["close"] for b in m.bars(r["symbol"], "6m")["bars"] if b.get("close")]
+        if _r(pc, 63) is not None:
+            rel.append(_r(pc, 63))
+    sector = round(sum(rel) / len(rel), 1) if rel else None
+    ix3, me3 = _r(ix, 63), _r(c, 63)
+    out = {"available": True, "index": INDEX, "index_last": round(ix[-1], 2), "index_above_200d": ix[-1] > sma200,
+           "index_vs_200d_pct": round((ix[-1] / sma200 - 1) * 100, 1), "index_ret_3m": ix3, "vix": vix.ltp if vix else None,
+           "stock_ret_3m": me3, "vs_index_3m": round(me3 - ix3, 1) if None not in (me3, ix3) else None,
+           "sector": peers["sector"], "sector_ret_3m": sector, "vs_sector_3m": round(me3 - sector, 1) if None not in (me3, sector) else None}  # noqa: E501
+    out["preview"] = (f"NIFTY {'above' if out['index_above_200d'] else 'below'} 200-day ({out['index_vs_200d_pct']:+.1f} %) · VIX {_n(out['vix'], 1)}"  # noqa: E501
+                      f" · vs index {_n(out['vs_index_3m'], 1, ' pts')}")
+    return out
+
+
+def t_factors(m, sym: str, memo: dict) -> dict:
+    ix = [b["close"] for b in m.bars(INDEX, "1y")["bars"] if b.get("close")]
+    c = _closes(m, sym, memo)
+    n = min(len(ix), len(c))
+    if n < 60:
+        return {"available": False, "preview": "not enough bars for factor statistics"}
+    a, b = _rets(c[-n:]), _rets(ix[-n:])
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    cov = sum((x - ma) * (y - mb) for x, y in zip(a, b, strict=False)) / (len(a) - 1)
+    va, vb = (sum((x - mu) ** 2 for x in xs) / (len(xs) - 1) for xs, mu in ((a, ma), (b, mb)))
+    beta = cov / vb if vb else None
+    corr = cov / math.sqrt(va * vb) if va and vb else None
+    mom = round((c[-22] / c[0] - 1) * 100, 1) if len(c) > 200 and c[0] else None   # 12-1: a year of return, skipping the last month
+    w = c[-20:]
+    mu = sum(w) / 20
+    sd = math.sqrt(sum((x - mu) ** 2 for x in w) / 19)
+    z = round((c[-1] - mu) / sd, 2) if sd else 0.0
+    out = {"available": True, "index": INDEX, "days": len(a), "beta": round(beta, 2) if beta is not None else None,
+           "correlation": round(corr, 2) if corr is not None else None, "momentum_12_1_pct": mom, "zscore_20d": z}
+    out["preview"] = f"beta {_n(out['beta'], 2)} · corr {_n(out['correlation'], 2)} · 12-1 {_n(mom, 1, ' %')} · z {z:+.2f}"
+    return out
+
+
 TOOLS = {"get_market_data": t_market, "technical_indicators": t_technicals, "get_financial_statements": t_statements, "get_stock_news": t_news,  # noqa: E501
-         "risk_metrics": t_risk, "peer_comparison": t_peers, "council_vote": t_council}
+         "risk_metrics": t_risk, "peer_comparison": t_peers, "council_vote": t_council, "macro_regime": t_macro, "factor_stats": t_factors}  # noqa: E501
 
 
 def _split(text: str) -> tuple[str, dict]:
@@ -629,4 +754,171 @@ def portfolio_manager(run: dict, data: dict, up: dict, over: dict | None = None)
     return {"decision": decision, "computed": decision, "text": text, "line": f"{action} · confidence {conf} %"}
 
 
-COMPOSE = {"bull_advocate": bull, "bear_advocate": bear, "risk_officer": risk_officer, "portfolio_manager": portfolio_manager}
+# ---- research desk: a lead plans, four specialists score -2..+2, the lead rates ----------------------------
+def _clamp(v, lo: int, hi: int) -> int | None:
+    try:
+        return int(max(lo, min(hi, round(float(v)))))
+    except (TypeError, ValueError):
+        return None
+
+
+def _desk(label: str, sections: list[tuple[str, list[str]]], pts: list[dict], score: int, over: dict | None) -> dict:
+    mine = _model_points(over)
+    pts = pts if mine is None else mine
+    said = _clamp((over or {}).get("score"), -2, 2)
+    score = score if said is None else said
+    verdict = "favours owning it" if score > 0 else "argues against" if score < 0 else "mixed"
+    body = "\n\n".join(f"**{h}**\n" + ("\n".join(f"- {x}" for x in xs) or "- Unavailable from this data source") for h, xs in sections)
+    text = f"**Verdict**\n- {label} {score:+d}: {verdict}\n" + _bullets(pts) + "\n\n" + body
+    return {"score": score, "points": pts, "text": text, "line": f"{score:+d} · {len(pts)} point{'' if len(pts) == 1 else 's'}", "computed": {"score": score}}
+
+
+def _pt(text: str, w: int = 1) -> dict:
+    return {"text": text, "weight": w, "confidence": "high" if w > 1 else "medium"}
+
+
+def research_lead(run: dict, data: dict, up: dict, over: dict | None = None) -> dict:
+    mk, cn = data.get("get_market_data") or {}, data.get("council_vote") or {}
+    r3 = mk.get("ret_3m")
+    move = f"{r3:+.1f} % over three months" if r3 is not None else "an unknown three-month move"
+    q = {"equity": f"Do filings and peers justify {move}?", "macro": "Is NIFTY 50 trending, and is the stock beating it and its sector?",
+         "quant": "Do momentum, the 20-day stretch and beta support entry now?", "risk": "What 1-day and drawdown loss should a position expect?"}  # noqa: E501
+    said = (over or {}).get("questions")
+    if isinstance(said, dict):
+        q.update({k: str(v)[:200] for k, v in said.items() if k in q and str(v).strip()})
+    text = (f"**Starting point**\n- Last {_n(mk.get('last'), 2)}, {move}; council at three months {cn.get('stance', 'unavailable')}\n\n"
+            "**Questions**\n" + "\n".join(f"- {k.capitalize()}: {v}" for k, v in q.items()))
+    return {"text": text, "line": "4 questions · 4 specialists", "computed": {"questions": q}, "questions": q}
+
+
+def equity_research(run: dict, data: dict, up: dict, over: dict | None = None) -> dict:
+    fs, pe, nw = (data.get(k) or {} for k in ("get_financial_statements", "peer_comparison", "get_stock_news"))
+    pts, s = [], 0
+    if fs.get("available"):
+        if (fs.get("roe") or 0) >= 15:
+            pts.append(_pt(f"ROE {fs['roe']:.1f} %"))
+            s += 1
+        elif fs.get("roe") is not None and fs["roe"] < 8:
+            pts.append(_pt(f"ROE only {fs['roe']:.1f} %"))
+            s -= 1
+        g = fs.get("eps_cagr_3y")
+        if g is not None and abs(g) >= 10:
+            pts.append(_pt(f"EPS growth {g:+.1f} % a year over three years"))
+            s += 1 if g > 0 else -1
+        if fs.get("pe") and pe.get("median_pe"):
+            prem = fs["pe"] / pe["median_pe"] - 1
+            if abs(prem) >= 0.25:
+                pts.append(_pt(f"P/E {fs['pe']:.1f} against a peer median {pe['median_pe']:.1f}", 2))
+                s += -1 if prem > 0 else 1
+    if nw.get("available") and nw["good"] != nw["bad"]:
+        pts.append(_pt(f"Wire: {nw['good']} good and {nw['bad']} bad headlines"))
+        s += 1 if nw["good"] > nw["bad"] else -1
+    sections = [("Quality", [f"ROE {_n(fs.get('roe'), 1, ' %')} · ROCE {_n(fs.get('roce'), 1, ' %')} · D/E {_n(fs.get('debt_equity'), 2)}"] if fs.get("available") else []),  # noqa: E501
+                ("Growth", [f"Revenue {_n(fs.get('revenue_cagr_3y'), 1, ' %')} · EPS {_n(fs.get('eps_cagr_3y'), 1, ' %')} a year, three years"] if fs.get("available") else []),  # noqa: E501
+                ("Valuation vs peers", [f"P/E {_n(fs.get('pe'))} · peer median {_n(pe.get('median_pe'))} · {len(pe.get('peers') or [])} peers in {pe.get('sector') or 'no sector'}"]),  # noqa: E501
+                ("News", [nw.get("preview", "no headlines")])]
+    return _desk("Equity", sections, pts, max(-2, min(2, s)), over)
+
+
+def macro_strategy(run: dict, data: dict, up: dict, over: dict | None = None) -> dict:
+    mc = data.get("macro_regime") or {}
+    pts, s = [], 0
+    if mc.get("available"):
+        pts.append(_pt(f"NIFTY 50 {mc['index_vs_200d_pct']:+.1f} % against its 200-day average", 2))
+        s += 1 if mc["index_above_200d"] else -1
+        if mc.get("vix") is not None and (mc["vix"] >= 20 or mc["vix"] <= 13):
+            pts.append(_pt(f"India VIX {mc['vix']:.1f}"))
+            s += -1 if mc["vix"] >= 20 else 0
+        for k, lab in (("vs_index_3m", "the index"), ("vs_sector_3m", "its sector")):
+            v = mc.get(k)
+            if v is not None and abs(v) >= 3:
+                pts.append(_pt(f"{v:+.1f} points against {lab} over three months"))
+                s += 1 if v > 0 else -1
+    sections = [("Index regime", [f"NIFTY 50 {_n(mc.get('index_last'), 2)} · 3m {_n(mc.get('index_ret_3m'), 1, ' %')}"] if mc.get("available") else []),  # noqa: E501
+                ("Volatility", [f"India VIX {_n(mc.get('vix'), 1)}"] if mc.get("available") else []),
+                ("Relative strength", [f"Stock 3m {_n(mc.get('stock_ret_3m'), 1, ' %')} · sector {_n(mc.get('sector_ret_3m'), 1, ' %')}"] if mc.get("available") else [])]  # noqa: E501
+    return _desk("Macro", sections, pts, max(-2, min(2, s)), over)
+
+
+def quant_research(run: dict, data: dict, up: dict, over: dict | None = None) -> dict:
+    mk, ta, fx = (data.get(k) or {} for k in ("get_market_data", "technical_indicators", "factor_stats"))
+    pts, s = [], 0
+    mom = fx.get("momentum_12_1_pct")
+    if mom is not None and abs(mom) >= 10:
+        pts.append(_pt(f"12-1 month momentum {mom:+.1f} %", 2))
+        s += 1 if mom > 0 else -1
+    if mk.get("available") and mk.get("sma200"):
+        up200 = mk["last"] > mk["sma200"]
+        pts.append(_pt(f"Price {'above' if up200 else 'below'} its 200-day average {mk['sma200']:,.2f}"))
+        s += 1 if up200 else -1
+    z = fx.get("zscore_20d")
+    if z is not None and abs(z) >= 2:
+        pts.append(_pt(f"20-day z-score {z:+.2f}: stretched"))
+        s += -1 if z > 0 else 1
+    sections = [("Momentum & trend", [f"Daily read {ta.get('overall', '—')} · RSI {_n(ta.get('rsi'), 0)} · ADX {_n(ta.get('adx'), 0)} · 3m {_n(mk.get('ret_3m'), 1, ' %')}"]),  # noqa: E501
+                ("Mean reversion", [f"20-day z-score {_n(z, 2)}"] if fx.get("available") else []),
+                ("Beta & correlation", [f"Beta {_n(fx.get('beta'), 2)} · correlation {_n(fx.get('correlation'), 2)} to NIFTY 50 over {fx.get('days', 0)} days"] if fx.get("available") else [])]  # noqa: E501
+    return _desk("Quant", sections, pts, max(-2, min(2, s)), over)
+
+
+def risk_analysis(run: dict, data: dict, up: dict, over: dict | None = None) -> dict:
+    rk, nw = data.get("risk_metrics") or {}, data.get("get_stock_news") or {}
+    pts = []
+    if rk.get("available"):
+        pts.append(_pt(f"A 1-in-20 day loses {rk['var95_1d_pct']} % or more; the average of those days {rk['cvar95_1d_pct']} %", 2))
+        if rk["max_drawdown_pct"] <= -20:
+            pts.append(_pt(f"Max drawdown {rk['max_drawdown_pct']} % inside a year"))
+        if rk["vol_annual_pct"] >= 35:
+            pts.append(_pt(f"Volatility {rk['vol_annual_pct']} % a year"))
+    if nw.get("bad"):
+        pts.append(_pt(f"{nw['bad']} bad-impact headlines on the wire"))
+    mine = _model_points(over)
+    pts = pts if mine is None else mine
+    heavy = sum(1 for p in pts if p["weight"] > 1) + len(pts) / 2
+    stance = "oppose" if heavy >= 3.5 else "conditional support" if heavy >= 2 else "support"
+    said = str((over or {}).get("stance", "")).strip().lower()
+    if said in ("support", "conditional support", "oppose"):
+        stance = said
+    dist = max(5.0, 1.65 * (rk.get("vol_daily_pct") or 1.5) * math.sqrt(10))
+    cap = 0.0 if stance == "oppose" else round(min(10.0, 100.0 / dist), 1)
+    text = (f"**Verdict**\n- {stance.capitalize()}\n\n**Loss scenarios**\n{_bullets(pts, 'confidence')}\n\n"
+            "**Tail risk**\n" + (f"- VaR 95 % 1-day {rk['var95_1d_pct']} % · CVaR {rk['cvar95_1d_pct']} % · worst day {rk['worst_day_pct']} %"  # noqa: E501
+                                  if rk.get("available") else "- Unavailable: not enough bars") + "\n\n"
+            f"**Sizing & stop**\n- At most {cap:.1f} % of the portfolio · stop {dist:.1f} % below entry")
+    return {"points": pts, "text": text, "line": f"{stance} · cap {cap:.1f} % · stop -{dist:.1f} %",
+            "computed": {"stance": stance, "size_cap_pct": cap, "stop_distance_pct": round(dist, 1), "last": rk.get("last")}}
+
+
+def research_rating(run: dict, data: dict, up: dict, over: dict | None = None) -> dict:
+    sc = {k: up[t]["score"] for k, t in (("equity", "task-equity"), ("macro", "task-macro"), ("quant", "task-quant"))}
+    rk = up["task-riskdesk"]["computed"]
+    total = sum(sc.values())
+    i = 4 if total >= 3 else 3 if total >= 1 else 2 if total == 0 else 1 if total >= -2 else 0
+    said = str((over or {}).get("rating", "")).strip().lower()
+    if said in RATINGS:
+        i = RATINGS.index(said)
+    if rk["stance"] == "oppose":   # a rating above hold against risk analysis is refused
+        i = min(i, 2)
+    rating = RATINGS[i]
+    action = "long" if i >= 3 else "wait" if i == 2 else "avoid"
+    cn = data.get("council_vote") or {}
+    agree = cn.get("available") and {"long": "buy", "avoid": "sell", "wait": "hold"}[action] == cn.get("stance")
+    conf = _clamp((over or {}).get("confidence"), 5, 95) or int(max(35, min(85, 50 + 5 * abs(total) + (6 if agree else 0))))
+    size = rk["size_cap_pct"] if i == 4 else round(rk["size_cap_pct"] / 2, 1) if i == 3 else 0.0
+    decision = {"action": action, "rating": rating, "confidence": conf, "risk_stance": rk["stance"], "size_pct": size,
+                "stop_pct": -rk["stop_distance_pct"], "target_pct": round(2 * rk["stop_distance_pct"], 1), "horizon": "3 months",
+                "desk_score": total, "scores": sc, "council": cn.get("stance"), "entry": rk.get("last")}
+    lead = lambda k: next((p["text"] for p in sorted(up["task-" + k]["points"], key=lambda p: -p["weight"])), "no evidence in the data")  # noqa: E731
+    best = max(sc, key=lambda k: sc[k] if total >= 0 else -sc[k])
+    worst = min(sc, key=lambda k: sc[k] if total >= 0 else -sc[k])
+    text = (f"**Rating**\n- {rating.upper()} {run['name']}: desk score {total:+d} (equity {sc['equity']:+d}, macro {sc['macro']:+d}, quant {sc['quant']:+d}); "  # noqa: E501
+            f"risk {rk['stance']}\n\n**What carried it**\n- {best.capitalize()} {sc[best]:+d}: {lead(best)}\n\n"
+            f"**What argues against**\n- {worst.capitalize()} {sc[worst]:+d}: {lead(worst)}; council at three months {cn.get('stance', 'unavailable')}\n\n"  # noqa: E501
+            f"**Sizing**\n- {size:.1f} % of the portfolio · stop {decision['stop_pct']:.1f} % · target +{decision['target_pct']:.1f} %\n\n"
+            f"**Review triggers**\n- Confidence {conf} %; re-run on new filings, a 200-day cross or a stop-out")
+    return {"decision": decision, "computed": decision, "text": text, "line": f"{rating} · confidence {conf} %"}
+
+
+COMPOSE = {"research_lead": research_lead, "equity_research": equity_research, "macro_strategy": macro_strategy, "quant_research": quant_research,  # noqa: E501
+           "risk_analysis": risk_analysis, "research_rating": research_rating,
+           "bull_advocate": bull, "bear_advocate": bear, "risk_officer": risk_officer, "portfolio_manager": portfolio_manager}

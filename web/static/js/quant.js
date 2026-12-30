@@ -94,7 +94,7 @@ function selectView(research,symbol,id){
   $('research').hidden=!research;
   $('testTab').setAttribute('aria-pressed',String(!research));
   $('researchTab').setAttribute('aria-pressed',String(research));
-  intro.textContent=research?'Compare the bull and bear cases, review risk and inspect the evidence behind each decision.':description;
+  intro.textContent=research?'Run an agent team on one stock and inspect the evidence behind its call.':description;
   if(research)return showResearch(symbol,id);
   history.replaceState(null,'','/quant?q='+encodeURIComponent(symbol));
   $('symbol').value=symbol;

@@ -59,7 +59,7 @@
 </div>
 <div class="lab" id="research" hidden>
   <form id="review" class="surface results">
-    <h2>Investment committee</h2>
+    <label>Team<select id="team"><option value="research_desk">Research desk</option><option value="investment_committee">Investment committee</option></select></label>
     <label>Stock symbol<input id="stock" list="symbols" required maxlength="30" autocomplete="off"></label>
     <button class="btn primary">Run research</button>
     <div class="help" id="engine"></div>
@@ -67,14 +67,9 @@
   </form>
   <section class="surface results" id="committee">
     <div class="bar"><h2 id="heading">Research plan</h2><button class="btn" id="download" hidden>Download Markdown</button></div>
-    <p class="help" id="progress" role="status">Four reviewers work in three rounds. The bull and bear cases run together.</p>
+    <p class="help" id="progress" role="status"></p>
     <div id="decision"></div>
-    <div id="reviews">
-      <p><strong>Bull case</strong>Where do price trends, filings and news support the stock?</p>
-      <p><strong>Bear case</strong>What could weaken the case or lead to losses?</p>
-      <p><strong>Risk review</strong>How large have the drawdowns been, and how much exposure could they justify?</p>
-      <p><strong>Portfolio decision</strong>How do the two cases compare after accounting for risk?</p>
-    </div>
+    <div id="reviews"></div>
     <p class="help">For research only. This review never places orders. Reports for the same stock may be reused for 10 minutes.</p>
   </section>
 </div>

@@ -7,9 +7,10 @@ const date=r=>new Date(r.created*1000).toLocaleString('en-GB',{timeZone:'Asia/Ko
 const esc=DD.esc;
 const link=r=>'/quant?view=research&q='+encodeURIComponent(r.target)+'&run='+encodeURIComponent(r.id);
 const rows=[
-  ['Decision',r=>r.decision.action],
-  ['Bull score',r=>r.decision.bull_score],
-  ['Bear score',r=>r.decision.bear_score],
+  ['Team',r=>r.title],
+  ['Decision',r=>r.decision.rating||r.decision.action],
+  ['Score',r=>r.decision.rating?'desk '+r.decision.desk_score:'bull '+r.decision.bull_score+' / bear '+r.decision.bear_score],
+  ['Confidence',r=>r.decision.confidence+'%'],
   ['Risk stance',r=>r.decision.risk_stance],
   ['Size cap',r=>r.decision.size_pct+'%'],
   ['Horizon',r=>r.decision.horizon],
@@ -62,7 +63,7 @@ async function init(){
   }
   const params=new URLSearchParams(location.search);
   for(const pick of picks){
-    pick.replaceChildren(...saved.map(r=>new Option(r.target+' · '+date(r),r.id)));
+    pick.replaceChildren(...saved.map(r=>new Option(r.target+' · '+(r.rating||r.action)+' · '+date(r),r.id)));
     pick.value=params.get(pick.id)||'';
     if(!pick.value)pick.value=saved.find(r=>r.id!==$('left').value).id;
     pick.onchange=compare;
