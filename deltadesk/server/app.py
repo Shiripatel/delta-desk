@@ -29,7 +29,7 @@ WEB = ROOT / "web"
 PAGES = WEB / "pages"
 PAGE_ROUTES = {"/": "home.html", "/watchlist": "watchlist.html", "/heatmap": "heatmap.html", "/news": "news.html",
                "/sniper": "sniper.html",
-               "/quant": "quant.html", "/screener": "screener.html",
+               "/quant": "quant.html", "/quant/compare": "compare.html", "/screener": "screener.html",
                "/analysis": "analysis.html", "/beta": "beta.html", "/legal": "legal.html"}
 
 

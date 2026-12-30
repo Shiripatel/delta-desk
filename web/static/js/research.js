@@ -3,7 +3,7 @@ const esc=DD.esc;
 const stamp=r=>new Date(r.created*1000).toLocaleString('en-IN',{
   day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'
 })+' IST';
-const mode=r=>r.agentic?r.model:r.model?.startsWith('rules')?'Rules only':'Rules with '+r.model+' commentary';
+export const mode=r=>r.agentic?r.model:r.model?.startsWith('rules')?'Rules only':'Rules with '+r.model+' commentary';
 const recentDate=new Intl.DateTimeFormat('en-GB',{
   day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'
 });
@@ -59,6 +59,7 @@ export function initResearch(){
   let current,version=0,timer;
   function address(symbol,id){
     if($('research').hidden)return;
+    $('compareLink').href='/quant/compare'+(id?'?left='+encodeURIComponent(id):'');
     const params=new URLSearchParams({view:'research',q:symbol});
     if(id)params.set('run',id);
     history.replaceState(null,'','/quant?'+params);

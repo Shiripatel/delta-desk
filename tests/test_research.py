@@ -41,6 +41,8 @@ def test_research_routes():
         old = c.get("/research?q=INFY", follow_redirects=False)
         assert old.status_code == 307 and old.headers["location"] == "/quant?q=INFY"
         assert 'href="/quant" aria-current="page"' in c.get("/quant").text
+        assert 'href="/quant/compare"' in c.get("/quant").text
+        assert '/static/js/compare.js' in c.get("/quant/compare").text
         assert 'href="/screener" aria-current="page"' in c.get("/screener").text
         p = c.get("/research/presets").json()
         assert p["presets"][0]["name"] == "investment_committee" and p["presets"][0]["rounds"] == 3 and len(p["examples"]) == 3 and p["llm"] is False  # noqa: E501

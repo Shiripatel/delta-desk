@@ -38,6 +38,8 @@ tools/                page_harness.js: runtime smoke test for page scripts again
 The main pages are `/` (radar and ranking), `/heatmap`, `/news`, `/quant`, `/screener`, `/sniper`, `/analysis#SYMBOL/3m/<tab>`, `/beta`, `/legal`; `/watchlist` is parked (no nav link).
 Quant runs a long/cash simple moving average backtest using daily bars. Signals use the previous close and trades fill at the next open. Screener filters the ranking universe and links each result to Quant. Old `/research` links redirect to `/quant`.
 
+Open Research in Quant to run a committee review. At `/quant/compare`, select two completed reviews from the latest 40 runs to compare stocks or dates. The page reads saved reports without starting model calls or placing orders.
+
 Every page shares the same header, nav, ticker, footer and design tokens; the page table lives in
 `deltadesk/server/app.py` (`PAGE_ROUTES`).
 

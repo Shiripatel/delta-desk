@@ -34,8 +34,24 @@
 #stocks [aria-sort=descending] button::after{content:" ↓"}
 .foot{padding:16px var(--space);margin:0}
 .quant-tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:var(--space)}
-.quant-tabs button{color:var(--ink-2);padding:10px 2px;border-bottom:2px solid transparent;font-weight:500}
-.quant-tabs [aria-pressed=true]{color:var(--accent-deep);border-color:currentColor}
+.quant-tabs :is(button,a){color:var(--ink-2);padding:10px 2px;border-bottom:2px solid transparent;font:500 14px/1.5 var(--sans);text-decoration:none}
+.quant-tabs :is([aria-pressed=true],[aria-current],:hover){color:var(--accent-deep);border-color:currentColor}
+#comparison table{width:100%;table-layout:fixed;border-collapse:collapse}
+#comparison :is(td,th){white-space:normal;overflow-wrap:anywhere;text-align:left;padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#comparison tbody th{color:var(--ink-2);font-weight:500}
+#comparison th:first-child{width:24%}
+#comparison small{display:block;color:var(--ink-3);margin-top:4px}
+#comparison .pair{margin-block:20px}
+#comparison details{padding:16px 0;border-bottom:1px solid var(--line)}
+#comparison summary{cursor:pointer;font-weight:500}
+#comparison article{white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}
+@media(max-width:620px){
+  .quant-tabs{gap:12px;flex-wrap:wrap}
+  .quant-tabs :is(button,a){font-size:13px}
+  #comparison .pair{grid-template-columns:minmax(0,1fr)}
+  #comparison :is(th,td){font-size:12px;padding:10px 4px}
+  #comparison th:first-child{width:30%}
+}
 #review{display:grid;gap:16px;min-width:0}
 #review .help{margin:0;overflow-wrap:anywhere}
 #review label:last-child{padding-top:16px;border-top:1px solid var(--line)}
