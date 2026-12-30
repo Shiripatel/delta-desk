@@ -183,8 +183,11 @@ class Research:
             raise ValueError("no stock found in that request; name one, e.g. HDFCBANK or Reliance")
         p = PRESETS[preset]
         now = time.time()
+        source = self.m.council.bars.name
         with self._lock:
             for r in self._runs.values():   # an identical recent run is reused, so repeat clicks cost nothing
+                if r.get("source") != source or r.get("model") != self.llm.label():
+                    continue
                 if r["target"] == sym and r["preset"] == preset and r["status"] in ("running", "pending", "completed") and now - r["created"] < REUSE_S:  # noqa: E501
                     return self._view(r)
             if sum(1 for r in self._runs.values() if r["status"] in ("running", "pending")) >= MAX_ACTIVE:
@@ -193,7 +196,8 @@ class Research:
             task_of = {t["agent_id"]: t["id"] for t in p["tasks"]}
             run = {"id": uuid.uuid4().hex[:12], "preset": preset, "title": p["title"], "query": query.strip()[:200], "target": sym, "name": name,  # noqa: E501
                    "sector": sector, "status": "pending", "round": 0, "rounds": len(layers(p["tasks"])), "created": now, "finished": None,
-                   "model": self.llm.label(), "agentic": self.llm.supports_tools, "decision": None, "report": "", "error": "",
+                   "source": source, "model": self.llm.label(), "agentic": self.llm.supports_tools,
+                   "decision": None, "report": "", "error": "",
                    "agents": [{"id": a["id"], "role": a["role"], "task": task_of[a["id"]], "status": "waiting", "tool": "", "started": None,
                                "elapsed_s": None, "steps": [], "output": "", "report": "", "error": "", "mode": "", "note": ""} for a in p["agents"]]}  # noqa: E501
             self._runs[run["id"]] = run

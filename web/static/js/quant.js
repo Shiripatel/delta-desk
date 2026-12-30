@@ -1,8 +1,9 @@
 import {backtest} from './backtest.js';
+import {initResearch} from './research.js';
 const $=id=>document.getElementById(id);
 DD.boot();
 DD.ticker();
-let chart, lines=[], request=0;
+let chart, lines=[], request=0, plottedSymbol;
 const date=ts=>new Date(ts*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
 const pct=n=>(n>0?'+':'')+DD.fmt(n)+'%';
 const tone=n=>n>0?'up':n<0?'dn':'';
@@ -67,22 +68,40 @@ async function run(){
     if(id!==request)return;
     $('symbol').value=match.key;
     display(data,fast,slow,cost);
-    history.replaceState(null,'','/quant?q='+encodeURIComponent(match.key));
+    plottedSymbol=match.key;
+    if(!$('testing').hidden)history.replaceState(null,'','/quant?q='+encodeURIComponent(match.key));
   }catch(e){
     if(id===request)$('message').textContent=e.message||'Could not load prices. Try again.';
   }
 }
 let timer;
-$('symbol').oninput=()=>{
+for(const input of [$('symbol'),$('stock')])input.oninput=()=>{
   clearTimeout(timer);
-  const q=$('symbol').value.trim();
+  const q=input.value.trim();
   timer=setTimeout(async()=>{
     try{
       const matches=await DD.get('/markets/search?q='+encodeURIComponent(q));
-      if(q===$('symbol').value.trim())$('symbols').replaceChildren(...matches.map(s=>new Option(s.name,s.key)));
+      if(q===input.value.trim())$('symbols').replaceChildren(...matches.map(s=>new Option(s.name,s.key)));
     }catch{$('symbols').replaceChildren()}
   },160);
 };
 $('strategy').onsubmit=e=>{e.preventDefault();run()};
-$('symbol').value=new URLSearchParams(location.search).get('q')||'RELIANCE';
-run();
+const params=new URLSearchParams(location.search);
+const intro=document.querySelector('.intro p'),description=intro.textContent;
+const showResearch=initResearch();
+function selectView(research,symbol,id){
+  $('testing').hidden=research;
+  $('research').hidden=!research;
+  $('testTab').setAttribute('aria-pressed',String(!research));
+  $('researchTab').setAttribute('aria-pressed',String(research));
+  intro.textContent=research?'Compare the bull and bear cases, review risk and inspect the evidence behind each decision.':description;
+  if(research)return showResearch(symbol,id);
+  history.replaceState(null,'','/quant?q='+encodeURIComponent(symbol));
+  $('symbol').value=symbol;
+  if(plottedSymbol!==symbol||$('output').hidden){
+    run();
+  }else chart?.timeScale().fitContent();
+}
+$('testTab').onclick=()=>{if($('testing').hidden)selectView(false,$('stock').value.trim())};
+$('researchTab').onclick=()=>{if($('research').hidden)selectView(true,$('symbol').value.trim())};
+selectView(params.get('view')==='research',params.get('q')||'RELIANCE',params.get('run'));

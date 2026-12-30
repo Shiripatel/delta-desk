@@ -31,6 +31,9 @@ def test_committee_run(tmp_path):
     assert rs.start("hdfcbank")["id"] == run["id"]                      # a repeat inside ten minutes reuses the run
     again = Research(MarketsService(), LLM("none"), tmp_path / "research.json")   # finished runs survive a restart
     assert again.get(run["id"])["decision"] == d and again.history()[0]["action"] == d["action"]
+    assert again.get(run["id"])["source"] == rs.m.council.bars.name
+    again._runs[run["id"]].pop("source")
+    assert again.start("HDFCBANK", wait=True)["id"] != run["id"]
 
 
 def test_research_routes():

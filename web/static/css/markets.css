@@ -33,6 +33,23 @@
 #stocks [aria-sort=ascending] button::after{content:" ↑"}
 #stocks [aria-sort=descending] button::after{content:" ↓"}
 .foot{padding:16px var(--space);margin:0}
+.quant-tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:var(--space)}
+.quant-tabs button{color:var(--ink-2);padding:10px 2px;border-bottom:2px solid transparent;font-weight:500}
+.quant-tabs [aria-pressed=true]{color:var(--accent-deep);border-color:currentColor}
+#review{display:grid;gap:16px;min-width:0}
+#review .help{margin:0;overflow-wrap:anywhere}
+#review label:last-child{padding-top:16px;border-top:1px solid var(--line)}
+#committee{overflow-wrap:anywhere}
+#reviews{margin:20px 0;border-bottom:1px solid var(--line)}
+#decision:not(:empty)+#reviews details:first-child{border-top:0;padding-top:0}
+#decision b:first-letter{text-transform:uppercase}
+#reviews>p,#reviews details{margin:0;border-top:1px solid var(--line);padding:18px 0;color:var(--ink-2);line-height:1.6}
+#reviews strong,#reviews summary{color:var(--ink);font-weight:600}
+#reviews strong{display:block}
+#reviews summary{cursor:pointer}
+#reviews summary span{font-weight:400;color:var(--ink-2);margin-left:10px}
+#reviews article{white-space:pre-line;margin-top:16px}
+#reviews ul{padding-left:18px}
 @media(max-width:1120px){#filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){
   .lab{grid-template-columns:minmax(0,1fr)}
