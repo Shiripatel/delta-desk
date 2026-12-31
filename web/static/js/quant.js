@@ -12,7 +12,7 @@ function theme(){
   const css=getComputedStyle(document.body);
   const color=name=>css.getPropertyValue('--'+name).trim();
   chart.applyOptions({
-    layout:{background:{type:'solid',color:color('card')},textColor:color('ink-2')},
+    layout:{background:{type:'solid',color:color('card')},textColor:color('ink-2'),fontFamily:color('sans')},
     grid:{vertLines:{visible:false},horzLines:{color:color('line')}},
     rightPriceScale:{borderVisible:false},timeScale:{borderColor:color('line')}
   });

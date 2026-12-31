@@ -64,7 +64,7 @@ def test_route_and_page():
         assert d["symbol"] == "HDFCBANK" and d["label"] == "15 minutes" and len(d["tfs"]) == 8
         page = c.get("/technical").text
         assert '/static/js/technical.js' in page and 'id="factors"' in page
-        assert "location.href='/technical?s='" in c.get("/analysis").text   # the Technical tab opens this page
+        assert "/technical?s=" in c.get("/static/js/stocks.js").text   # the Technical tab opens this page
 
 
 def test_synthetic_minutes_reach_the_previous_day():

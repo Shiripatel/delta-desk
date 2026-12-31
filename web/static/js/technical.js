@@ -49,6 +49,16 @@
       color:col[p.bias],shape:'circle',text:String(i+1)})).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0));
   }
 
+  // a live price moves the last candle between reloads
+  function live(q){
+    if(!window.__live||!data||!candles||!data.bars.length||data.symbol!==state.symbol)return;
+    const b=data.bars[data.bars.length-1];
+    b.close=q.ltp;b.high=Math.max(b.high,q.ltp);b.low=Math.min(b.low,q.ltp);
+    candles.update({time:time(data,b.ts),open:b.open,high:b.high,low:b.low,close:b.close});
+    if(data.last!==q.ltp){data.last=q.ltp;levels(data)}
+  }
+  const shell=DDStocks.mount({tab:'technical',quote:live,open(s){state.symbol=s;history.pushState(null,'','/technical?'+new URLSearchParams({s,tf:state.tf}));load()}});
+  addEventListener('popstate',()=>{const q=new URLSearchParams(location.search);state.symbol=(q.get('s')||'RELIANCE').toUpperCase();state.tf=q.get('tf')||'1h';load()});
   function tfs(d){
     $('tfs').innerHTML=d.tfs.map(t=>'<button data-tf="'+t.tf+'" aria-pressed="'+(t.tf===d.tf)+'" title="'+esc(t.label)+'">'+
       (t.tf==='day'?'day':esc(t.tf))+'</button>').join('');
@@ -88,12 +98,7 @@
     legend(null);
   }
   function head(d){
-    $('name').innerHTML=esc(d.symbol)+(d.name===d.symbol?'':'<small>'+esc(d.name)+'</small>');
-    $('lot').textContent=d.lot?'Lot '+d.lot:'';
-    const q=d.quote;
-    $('ltp').textContent=q?fmt(q.ltp):'';
-    $('chg').textContent=q?sign(q.change)+' ('+DD.pct(q.change_pct)+')':'';
-    $('chg').className='num '+(q?tone(q.change):'');
+    shell.show(d.symbol,d.name);
     $('meta').textContent=d.label+' · '+d.bars.length+' bars · '+d.source+(d.delayed?' · delayed':'');
     document.title='Delta Desk · '+d.symbol+' technical';
   }
@@ -102,7 +107,7 @@
     const token=++request;
     clearTimeout(timer);
     history.replaceState(null,'','/technical?'+new URLSearchParams({s:state.symbol,tf:state.tf}));
-    if(fo.length)foMark(true);
+    shell.show(state.symbol);shell.tabs('technical');
     try{
       const d=await DD.get('/markets/ta/'+encodeURIComponent(state.symbol)+'?tf='+state.tf);
       if(token!==request)return;
@@ -137,77 +142,5 @@
   $('factors').addEventListener('toggle',e=>{if(e.target.open)$('factors').querySelectorAll('details[open]').forEach(d=>{if(d!==e.target)d.open=false})},true);
   document.addEventListener('click',e=>{if(!e.target.closest('.factor'))$('factors').querySelectorAll('details[open]').forEach(d=>d.open=false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')$('factors').querySelectorAll('details[open]').forEach(d=>d.open=false)});
-  /* F&O list, grouped by sector: one line per stock. Prices are asked for only for the lines in view. */
-  let fo=[],px={},asking=false,scrolling;
-  const open=s=>{state.symbol=s;load();if(innerWidth<=1000)$('name').scrollIntoView({behavior:'smooth'})};
-  const cells=s=>{const q=px[s]&&px[s].ltp!=null?px[s]:null;return '<span class="num c '+(q?tone(q.pct):'')+'">'+(q?DD.pct(q.pct):'')+'</span><span class="num">'+(q?fmt(q.ltp):'')+'</span>'};
-  const line=s=>'<a href="/technical?s='+encodeURIComponent(s.symbol)+'&tf='+state.tf+'" data-s="'+esc(s.symbol)+'" title="'+esc(s.name)+' · lot '+s.lot+'"'+
-    (s.symbol===state.symbol?' aria-current="true"':'')+'><b>'+esc(s.symbol)+'</b>'+cells(s.symbol)+'</a>';
-  const typed=()=>$('foFilter').value.trim().toUpperCase();
-  const found=q=>fo.filter(s=>s.symbol.includes(q)||s.name.toUpperCase().includes(q)).sort((a,b)=>b.symbol.startsWith(q)-a.symbol.startsWith(q));
-  function foPaint(){
-    const q=typed();
-    if(q){
-      $('foList').innerHTML=found(q).map(line).join('')||'<p class="none">Not in F&O. Press Enter to open '+esc(q)+'.</p>';
-      $('foList').scrollTop=0;
-    }else{
-      const by={};
-      fo.forEach(s=>(by[s.sector||'Other']=by[s.sector||'Other']||[]).push(s));
-      $('foList').innerHTML=Object.keys(by).sort((a,b)=>(a==='Other')-(b==='Other')||by[b].length-by[a].length).map(k=>
-        '<details'+(by[k].some(s=>s.symbol===state.symbol)?' open':'')+'><summary>'+esc(k)+' <span class="num">'+by[k].length+'</span></summary>'+by[k].map(line).join('')+'</details>').join('');
-      foMark(true);
-    }
-    prices();
-  }
-  function foMark(show){
-    const box=$('foList');
-    box.querySelectorAll('a').forEach(a=>a.dataset.s===state.symbol?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
-    const cur=box.querySelector('[aria-current]');
-    if(!cur||!show)return;
-    const g=cur.closest('details');if(g)g.open=true;
-    // scroll the list only, never the page; 28px is the sector line that stays on top
-    const b=box.getBoundingClientRect(),r=cur.getBoundingClientRect();
-    if(r.top<b.top+28)box.scrollTop-=b.top+28-r.top;else if(r.bottom>b.bottom)box.scrollTop+=r.bottom-b.bottom;
-  }
-  async function prices(){
-    if(asking||document.hidden)return;
-    const b=$('foList').getBoundingClientRect(),now=Date.now();
-    const want=[...$('foList').querySelectorAll('a')].filter(a=>{const r=a.getBoundingClientRect();return !a.closest('details:not([open])')&&r.height&&r.bottom>b.top&&r.top<b.bottom})
-      .map(a=>a.dataset.s).filter(s=>!px[s]||now-px[s].at>60000).slice(0,40);
-    if(!want.length)return;
-    asking=true;
-    let ok=false;
-    try{
-      const got=await DD.get('/markets/fo/quotes?symbols='+encodeURIComponent(want.join(',')));
-      ok=true;
-      want.forEach(s=>{px[s]={...(got[s]||{ltp:null}),at:now}});
-      $('foList').querySelectorAll('a').forEach(a=>{if(got[a.dataset.s]){a.querySelectorAll('span').forEach(x=>x.remove());a.insertAdjacentHTML('beforeend',cells(a.dataset.s))}});
-    }catch{}
-    asking=false;
-    if(ok)prices();   // lines scrolled into view meanwhile
-  }
-  $('foList').addEventListener('scroll',()=>{clearTimeout(scrolling);scrolling=setTimeout(prices,150)});
-  $('foList').addEventListener('toggle',prices,true);
-  setInterval(prices,60000);
-  $('foFilter').oninput=foPaint;
-  $('foFilter').onkeydown=e=>{
-    if(e.key!=='Enter'||!typed())return;
-    const q=typed(),hit=found(q)[0];
-    $('foFilter').value='';
-    open(hit?hit.symbol:q);foPaint();
-  };
-  $('foList').onclick=e=>{
-    const a=e.target.closest('a[data-s]');
-    if(!a||e.ctrlKey||e.metaKey)return;
-    e.preventDefault();
-    open(a.dataset.s);
-  };
-  DD.get('/markets/fo').then(d=>{
-    fo=d.stocks;
-    $('foMeta').textContent=d.count+' stocks · next review '+(d.next_review||'—');
-    $('foMeta').title='Last reviewed '+(d.reviewed||'—')+' from '+d.source+'. Checked every '+d.review_days+' days because NSE revises F&O eligibility.'+
-      (d.changes.length?' Last change '+d.changes[0].date+': +'+d.changes[0].added.length+' / −'+d.changes[0].removed.length+'.':'');
-    foPaint();
-  }).catch(()=>{$('foMeta').textContent='F&O list unavailable'});
   load();
 })();

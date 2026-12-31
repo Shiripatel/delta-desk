@@ -1,8 +1,9 @@
 """Company fundamentals for NSE-listed companies: statements, ratios, statistics, dividends, in the shape a
 stock-analysis site presents them (fiscal years as columns, annual / quarterly / TTM, growth rows, per-row charts).
 
-Source: Yahoo Finance's public fundamentals time series (annual and quarterly statement lines as filed, in
-rupees) plus its chart endpoint for dividends, splits and period-end prices. No key, no crumb; cached on disk
+Source: Yahoo Finance's public fundamentals time series (annual and quarterly statement lines as filed; a
+company that files in another currency, such as Infosys in dollars, is converted to rupees at each period's rate)
+plus its chart endpoint for dividends, splits and period-end prices. No key, no crumb; cached on disk
 under data/fundamentals/cache for twelve hours. Yahoo serves the last four fiscal years and about eight
 quarters; quarterly cash-flow lines are not published for Indian companies, so the quarterly cash-flow table
 is thin. Indices, FX and commodities have no statements and return None.
@@ -137,6 +138,11 @@ def _avg(vals):
     return round(sum(xs) / len(xs), 1) if xs else None
 
 
+def rate_at(rows: list[tuple[str, float]], dt: str) -> float:
+    """The rate of the month a period ends in (or the last one before it, or the first known)."""
+    return next((r for m, r in reversed(rows) if m <= dt[:7]), rows[0][1])
+
+
 class YahooFundamentals:
     name = "yahoo fundamentals"
 
@@ -158,9 +164,27 @@ class YahooFundamentals:
         with urlopen(req, timeout=self.timeout) as r:
             return json.loads(r.read().decode("utf-8"))
 
+    def _rates(self, cur: str) -> list[tuple[str, float]]:
+        """Month-end rupee rate of a currency. Raises when there is none: no figures beat wrong figures."""
+        res = self._get(EVENTS.format(sym=quote(f"{cur}INR=X")))["chart"]["result"][0]
+        closes = res["indicators"]["quote"][0]["close"]
+        rows = [(date.fromtimestamp(t).isoformat()[:7], c) for t, c in zip(res["timestamp"], closes, strict=False) if c]
+        if not rows:
+            raise ValueError(f"no {cur} to INR rate")
+        return rows
+
     def _fetch(self, ysym: str) -> dict:
         now = int(time.time())
-        out: dict = {"annual": {}, "quarterly": {}, "trailing": {}}
+        out: dict = {"annual": {}, "quarterly": {}, "trailing": {}, "rupees": True}
+        rates: dict[str, list[tuple[str, float]]] = {}
+
+        def rupees(row: dict, v: float) -> float:
+            cur = row.get("currencyCode") or "INR"
+            if cur == "INR":
+                return v
+            if cur not in rates:
+                rates[cur] = self._rates(cur)
+            return v * rate_at(rates[cur], row["asOfDate"])
         keys = list(LINES)
         for n, chunk in enumerate((keys[:40], keys[40:])):
             types = ",".join([f"annual{k}" for k in chunk] + [f"quarterly{k}" for k in chunk] + ([f"trailing{k}" for k in TRAILING] if n == 0 else []))  # noqa: E501
@@ -172,7 +196,9 @@ class YahooFundamentals:
                         line = t[len(freq):]
                         for row in res.get(t) or []:
                             if row and row.get("reportedValue", {}).get("raw") is not None:
-                                out[freq].setdefault(line, {})[row["asOfDate"]] = float(row["reportedValue"]["raw"])
+                                v = float(row["reportedValue"]["raw"])
+                                money = line in LINES and LINES[line][2] != "shares" or line in ("MarketCap", "EnterpriseValue")
+                                out[freq].setdefault(line, {})[row["asOfDate"]] = rupees(row, v) if money else v
                         break
         try:
             ev = self._get(EVENTS.format(sym=quote(ysym)))["chart"]["result"][0]
@@ -200,7 +226,7 @@ class YahooFundamentals:
         if f.exists() and not refresh:
             try:
                 d = json.loads(f.read_text(encoding="utf-8"))
-                if now - d.get("fetched_at", 0) < self.ttl and "monthly" in (d.get("series") or {}):
+                if now - d.get("fetched_at", 0) < self.ttl and {"monthly", "rupees"} <= set(d.get("series") or {}):
                     with self._lock:
                         self._mem[key] = (d["fetched_at"], d)
                     return d
@@ -256,6 +282,17 @@ def compose(d: dict, daily: list[dict] | None = None) -> dict:
         for line, (_, _, kind) in LINES.items():
             vals = s.get(line, {})
             st[line] = {dt: (round(vals[dt] / CRORE, 1) if kind in ("money", "shares") else round(vals[dt], 2)) if dt in vals else None for dt in dates}  # noqa: E501
+        # lines the source leaves out for some companies, worked out from the ones it has
+        for dt in dates:
+            gross, cost = st["GrossProfit"].get(dt), st["CostOfRevenue"].get(dt)
+            if st["TotalRevenue"].get(dt) is None and gross is not None and cost is not None:
+                st["TotalRevenue"][dt] = round(gross + cost, 1)
+        if not any(v is not None for v in st["DilutedEPS"].values()):
+            shares = next((v for v in reversed(list(st["OrdinarySharesNumber"].values())) if v), None)
+            for dt in dates:
+                ni, n = st["NetIncome"].get(dt), st["OrdinarySharesNumber"].get(dt) or shares
+                if ni is not None and n:
+                    st["DilutedEPS"][dt] = round(ni / n, 2)
         base[freq] = st
         out["statements"][freq] = st
     # TTM per quarter end: rolling four quarters for flows, latest quarter for stocks

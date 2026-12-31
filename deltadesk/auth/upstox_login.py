@@ -32,7 +32,7 @@ def exchange_code(code: str, client_id: str, client_secret: str, redirect_uri: s
     return resp.access_token
 
 
-def _catch_code(redirect_uri: str, timeout: float = 300.0) -> str | None:
+def _catch_code(redirect_uri: str, timeout: float = 300.0, param: str = "code", broker: str = "Upstox") -> str | None:
     u = urllib.parse.urlparse(redirect_uri)
     got: dict[str, str] = {}
     done = threading.Event()
@@ -40,9 +40,9 @@ def _catch_code(redirect_uri: str, timeout: float = 300.0) -> str | None:
     class H(BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-            if "code" in qs:
-                got["code"] = qs["code"][0]
-                body = b"<h3>Delta Desk: Upstox login done. You can close this tab.</h3>"
+            if param in qs:
+                got["code"] = qs[param][0]
+                body = f"<h3>Delta Desk: {broker} login done. You can close this tab.</h3>".encode()
             else:
                 body = b"<h3>No code in the redirect. Check the app's redirect URL.</h3>"
             self.send_response(200)

@@ -55,7 +55,7 @@ _N50 = [
     ("BAJFINANCE", "Bajaj Finance", "Financials", 2.4), ("HINDUNILVR", "Hindustan Unilever", "FMCG", 2.0),
     ("SUNPHARMA", "Sun Pharmaceutical", "Pharma", 1.8), ("MARUTI", "Maruti Suzuki", "Auto", 1.7),
     ("NTPC", "NTPC", "Utilities", 1.6), ("HCLTECH", "HCL Technologies", "IT", 1.6),
-    ("ULTRACEMCO", "UltraTech Cement", "Materials", 1.5), ("TATAMOTORS", "Tata Motors", "Auto", 1.4),
+    ("ULTRACEMCO", "UltraTech Cement", "Materials", 1.5), ("TMPV", "Tata Motors PV", "Auto", 1.4),
     ("TITAN", "Titan Company", "Consumer", 1.4), ("POWERGRID", "Power Grid", "Utilities", 1.3),
     ("BAJAJFINSV", "Bajaj Finserv", "Financials", 1.2), ("TATASTEEL", "Tata Steel", "Materials", 1.2),
     ("ADANIPORTS", "Adani Ports", "Industrials", 1.1), ("ASIANPAINT", "Asian Paints", "Consumer", 1.1),
@@ -122,7 +122,7 @@ _NEXT50 = [
     ("IOC", "Indian Oil", "Energy", 2.0), ("GAIL", "GAIL", "Energy", 2.0),
     ("ADANIGREEN", "Adani Green", "Utilities", 2.0), ("ADANIPOWER", "Adani Power", "Utilities", 2.0),
     ("TATAPOWER", "Tata Power", "Utilities", 2.0), ("JSWENERGY", "JSW Energy", "Utilities", 2.0),
-    ("ZOMATO", "Eternal (Zomato)", "Consumer", 2.0), ("NAUKRI", "Info Edge", "IT", 2.0),
+    ("ETERNAL", "Eternal (Zomato)", "Consumer", 2.0), ("NAUKRI", "Info Edge", "IT", 2.0),
     ("DMART", "Avenue Supermarts", "Consumer", 2.0), ("HAVELLS", "Havells", "Consumer", 2.0),
     ("BOSCHLTD", "Bosch", "Auto", 2.0), ("MOTHERSON", "Samvardhana Motherson", "Auto", 2.0),
     ("IRFC", "IRFC", "Financials", 2.0), ("PFC", "Power Finance Corp", "Financials", 2.0),
@@ -131,14 +131,18 @@ _NEXT50 = [
     ("ATGL", "Adani Total Gas", "Energy", 2.0), ("BRITANNIA", "Britannia", "FMCG", 2.0),
     ("DABUR", "Dabur", "FMCG", 2.0), ("COLPAL", "Colgate-Palmolive", "FMCG", 2.0),
     ("MARICO", "Marico", "FMCG", 2.0), ("UNITDSPR", "United Spirits", "FMCG", 2.0),
-    ("LTIM", "LTIMindtree", "IT", 2.0), ("HINDPETRO", "HPCL", "Energy", 2.0),
+    ("LTM", "LTIMindtree", "IT", 2.0), ("HINDPETRO", "HPCL", "Energy", 2.0),
     ("JINDALSTEL", "Jindal Steel", "Materials", 2.0), ("SBICARD", "SBI Cards", "Financials", 2.0),
 ]
 _SENSEX = [c for c in _N50 if c[0] in {
     "HDFCBANK", "ICICIBANK", "RELIANCE", "INFY", "BHARTIARTL", "LT", "ITC", "TCS", "AXISBANK", "KOTAKBANK",
     "SBIN", "M&M", "BAJFINANCE", "HINDUNILVR", "SUNPHARMA", "MARUTI", "NTPC", "HCLTECH", "ULTRACEMCO",
-    "TATAMOTORS", "TITAN", "POWERGRID", "BAJAJFINSV", "TATASTEEL", "ADANIPORTS", "ASIANPAINT", "NESTLEIND",
-    "TECHM", "INDUSINDBK", "ZOMATO"}]
+    "TMPV", "TITAN", "POWERGRID", "BAJAJFINSV", "TATASTEEL", "ADANIPORTS", "ASIANPAINT", "NESTLEIND",
+    "TECHM", "INDUSINDBK", "ETERNAL"}]
+
+
+# symbols NSE has renamed, so lists saved before the change keep working
+RENAMED = {"TATAMOTORS": "TMPV", "LTIM": "LTM", "ZOMATO": "ETERNAL"}
 
 
 def _mk(rows) -> list[Constituent]:

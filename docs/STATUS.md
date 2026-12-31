@@ -1,6 +1,16 @@
 # Delta Desk handoff
 
-## 31 December 2026 (latest): News as a log
+## 31 December 2026 (latest): one type rule, a new stock page, Kite prices
+
+* **Type and colour**: one font (Inter, self-hosted), four sizes (12 labels, 13 data and body, 14 section titles, 18 page title and key figure), weights 400/500/600, near-black text and one grey. Green and red only mean up and down. The rule is in the design skill.
+* **Dense layout**: 12-16 px gutters, no page max-width, two panes with grouping on Technical and the stock page.
+* **Stock page** (`/analysis#SYMBOL/3m/<tab>`): shares the F&O list, head and tab strip with `/technical` (`web/static/js/stocks.js`, `web/static/css/stock.css`). Overview has the price chart beside key numbers, then the verdicts, financials, pros and cons, news and peers.
+* **Clicks**: whole rows and radar dots open the stock page. All 103 F&O stocks outside the index universe can now be tagged in news. A headline still opens in place on `/news`.
+* **Kite quotes** (`deltadesk/markets/quotes_kite.py`, market data only): `DD_QUOTES=kite`, one pooled request a second, Yahoo when the login is missing or refused. **Tested offline only, never against the real API.** Setup: a Connect app at developers.kite.trade with redirect `http://127.0.0.1:8765/kite/callback`, `KITE_API_KEY` and `KITE_API_SECRET` in `.env`, then `uv run deltadesk login kite` each trading morning. The CLI now loads `.env` for `serve` as well as `login`.
+* **Data fixes**: accounts filed in dollars (Infosys) are converted at each period's rate (PE was 1,343, now about 14). Missing revenue and EPS are worked out where the parts exist. TATAMOTORS, LTIM and ZOMATO became TMPV, LTM and ETERNAL, and saved watchlists follow. Radar dots sat half a sector away from their label; fixed. A crash in a headline now outweighs a word such as "buyback".
+* Next: try Kite with a real login. News impact is still a word list, so some calls will be wrong.
+
+## 31 December 2026 (later): News as a log
 
 `/news` is now a full-width log: one line per story (IST time, source code, impact, headline, stock codes), grouped by day, newest first. Clicking a line opens the story under it; click again or press Escape to close, and the up and down arrows move between lines. The side panel is gone. New stories arrive every 20 s and do not move the line being read. On the phone the headline wraps under the time. Impact is still the word-list model (`lexicon v0`) and can be wrong: "stock crashes 23%" with "buyback" in the headline was marked good.
 

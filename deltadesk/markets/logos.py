@@ -8,7 +8,7 @@ DOMAINS: dict[str, str] = {
     "BHARTIARTL": "airtel.in", "LT": "larsentoubro.com", "ITC": "itcportal.com", "TCS": "tcs.com", "AXISBANK": "axisbank.com",
     "KOTAKBANK": "kotak.com", "SBIN": "sbi.co.in", "M&M": "mahindra.com", "BAJFINANCE": "bajajfinserv.in", "HINDUNILVR": "hul.co.in",
     "SUNPHARMA": "sunpharma.com", "MARUTI": "marutisuzuki.com", "NTPC": "ntpc.co.in", "HCLTECH": "hcltech.com",
-    "ULTRACEMCO": "ultratechcement.com", "TATAMOTORS": "tatamotors.com", "TITAN": "titancompany.in", "POWERGRID": "powergrid.in",
+    "ULTRACEMCO": "ultratechcement.com", "TMPV": "tatamotors.com", "TITAN": "titancompany.in", "POWERGRID": "powergrid.in",
     "BAJAJFINSV": "bajajfinserv.in", "TATASTEEL": "tatasteel.com", "ADANIPORTS": "adaniports.com", "ASIANPAINT": "asianpaints.com",
     "ONGC": "ongcindia.com", "BEL": "bel-india.in", "JSWSTEEL": "jsw.in", "COALINDIA": "coalindia.in", "NESTLEIND": "nestle.in",
     "GRASIM": "grasim.com", "TRENT": "trentlimited.com", "HINDALCO": "hindalco.com", "ADANIENT": "adanienterprises.com",
@@ -33,10 +33,10 @@ DOMAINS: dict[str, str] = {
     "SIEMENS": "siemens.com", "ABB": "abb.com", "TVSMOTOR": "tvsmotor.com", "GODREJCP": "godrejcp.com", "AMBUJACEM": "ambujacement.com",
     "SHREECEM": "shreecement.com", "VEDL": "vedantalimited.com", "ZYDUSLIFE": "zyduslife.com", "TORNTPHARM": "torrentpharma.com",
     "IOC": "iocl.com", "GAIL": "gailonline.com", "ADANIGREEN": "adanigreenenergy.com", "ADANIPOWER": "adanipower.com",
-    "TATAPOWER": "tatapower.com", "JSWENERGY": "jsw.in", "ZOMATO": "zomato.com", "NAUKRI": "infoedge.in", "DMART": "dmartindia.com",
+    "TATAPOWER": "tatapower.com", "JSWENERGY": "jsw.in", "ETERNAL": "zomato.com", "NAUKRI": "infoedge.in", "DMART": "dmartindia.com",
     "HAVELLS": "havells.com", "BOSCHLTD": "bosch.in", "MOTHERSON": "motherson.com", "INDIGO": "goindigo.in", "BHEL": "bhel.com",
     "CGPOWER": "cgglobal.com", "ATGL": "adanigas.com", "BRITANNIA": "britannia.co.in", "DABUR": "dabur.com", "COLPAL": "colgatepalmolive.co.in",  # noqa: E501
-    "MARICO": "marico.com", "UNITDSPR": "diageoindia.com", "LTIM": "ltimindtree.com", "HINDPETRO": "hindustanpetroleum.com",
+    "MARICO": "marico.com", "UNITDSPR": "diageoindia.com", "LTM": "ltimindtree.com", "HINDPETRO": "hindustanpetroleum.com",
     "JINDALSTEL": "jindalsteelpower.com",
     # ETFs (fund houses)
     "NIFTYBEES": "nipponindiaim.com", "BANKBEES": "nipponindiaim.com", "JUNIORBEES": "nipponindiaim.com", "ITBEES": "nipponindiaim.com",

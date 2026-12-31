@@ -1,15 +1,20 @@
 /* Hallmark | mode: redesign | depth: full | scope: app | genre: modern-minimal | theme: custom */
 /* Critique: separate market context from work surfaces and leave tables room for comparison. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url("/static/fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 600;font-display:swap;src:url("/static/fonts/inter-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 /* Delta Desk design system. Every page loads this first, then its own page-specific rules.
    Tokens, header, ticker, section scaffolding, tables, tiles, notes, footer. Edit here, not per page. */
 
 /* One scale for the whole site (Hallmark rules 24b, 39b, 75, F19). Pages use these tokens, never their own sizes.
-   Type: seven steps. 12 is the floor for any text (labels, meta, table heads), 13 tables and secondary text, 14 body,
-   14 card titles, 18 page titles, 24 big numbers. Weights: 400, 500, 600 only.
+   Font: Inter for everything, served from /static/fonts. Figures are tabular.
+   Type: four sizes. 12 labels, notes and table heads; 13 data and body; 14 section titles; 18 page titles and key figures.
+   Weights: 400 text, 500 symbols and controls, 600 titles. Text colours: --ink (near-black) for what is read, one grey
+   (--ink-3; --ink-2 is the same) for what describes it, green and red only for up and down, accent for "you are here".
    Space: a 4px scale. Controls: 32px tall (40 on a phone). Tables: 13px cells, 6 by 12 padding, 12px heads. */
 :root{
-  --fs-1:12px; --fs-2:13px; --fs-3:14px; --fs-4:16px; --fs-5:18px; --fs-6:24px; --fs-7:30px;
+  --fs-1:12px; --fs-2:13px; --fs-3:14px; --fs-4:14px; --fs-5:18px; --fs-6:18px; --fs-7:18px;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px;
   --control-h:32px;
   --cell-y:6px; --cell-x:12px;
@@ -38,23 +43,23 @@ h1,h2,h3{text-wrap:balance;min-width:0;overflow-wrap:break-word}
 /* ---- tokens: four themes. Default (no data-theme) is Mist, a light grey ground. -------------------
    nav.js stamps data-theme from the user's choice; without a choice, a system dark preference gets Ink. */
 :root{
-  --bg:#F3F4F6; --ink:#171A1F; --ink-2:#4A5059; --ink-3:#737A86;
+  --bg:#F3F4F6; --ink:#14171C; --ink-2:#4A5059; --ink-3:#737A86;
   --line:#DADCE0; --line-2:#C2C5CB; --fill:#E9EAEE; --fill-2:#DEE0E5; --thead:#E3E5EA;
   --accent:#F386A1; --accent-deep:#D45BB6;
   --good:#008300; --bad:#e34948; --warn:#c98500;
   --s1:#2a78d6; --s2:#eb6834;                              /* two-series categorical: calls/puts, FII/DII */
   --dn3:#e34948; --dn2:#f0a3a3; --dn1:#f9dcdc; --flat:#DEE0E5; --up1:#d9efd9; --up2:#9fd49f; --up3:#008300;
   --tile-ink-strong:#fff;
-  --mono:"JetBrains Mono","Fragment Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --sans:"Inter","Host Grotesk","Helvetica Neue",Arial,sans-serif;
-  --display:"Host Grotesk","Inter","Helvetica Neue",Arial,sans-serif;
+  --mono:var(--sans);
+  --sans:"Inter","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --display:var(--sans);
   --header-h:56px;
   --head:#171A1F; --head-ink:#F5F6F8; --head-ink-2:#B4BAC6; --head-line:#2A2F3A; --card:#FFFFFF;
   color-scheme:light;
 }
 /* White: the original ground */
 :root[data-theme="white"]{
-  --head:#171A1F; --head-ink:#F5F6F8; --head-ink-2:#B4BAC6; --head-line:#2A2F3A; --card:#FFFFFF; --bg:#FEFEFE; --ink:#171A1F; --ink-2:#4A5059; --ink-3:#737A86;
+  --head:#171A1F; --head-ink:#F5F6F8; --head-ink-2:#B4BAC6; --head-line:#2A2F3A; --card:#FFFFFF; --bg:#FEFEFE; --ink:#14171C; --ink-2:#4A5059; --ink-3:#737A86;
   --line:#DEDEDE; --line-2:#C4C4C4; --fill:#F4F4F4; --fill-2:#EAEAEA; --flat:#EAEAEA; --thead:#E9E9E9;
 }
 /* Ink: neutral dark */
@@ -299,14 +304,14 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:16px;padding:20px 2
 .dashboard .ticker a:first-child{padding-left:var(--gutter)}
 .dashboard .ticker .src{display:flex;align-items:center;padding-right:var(--gutter)}
 .dashboard :is(.tbl-wrap,.tabs,.pills){scrollbar-width:thin}
-.dashboard main small{font-size:max(11px,.82em)}
+.dashboard main small{font-size:var(--fs-1);font-weight:400}
 .dashboard main :is(.nav,.toolbar,.bar,.sec-head,.phd) button:focus-visible{outline-offset:-2px}
 .dashboard .ticker a:focus-visible,.dashboard .seg button:focus-visible,.dashboard .tabs button:focus-visible{outline-offset:-3px}
 .dashboard :is(th,td) button{min-height:32px}
 .dashboard :is(.surface,.panel,.card,.tbl-wrap) th{text-transform:none;letter-spacing:0}
 @media(max-width:760px){
   .dashboard{--control-h:40px;--cell-y:10px}
-  .dashboard main input:not([type=range]),.dashboard .pal-box input{font-size:var(--fs-4)}
+  .dashboard main input:not([type=range]),.dashboard .pal-box input{font-size:16px}
   .dashboard .intro{gap:8px}
   .dashboard .pal-list button{gap:8px;padding-inline:12px}
 }
@@ -368,3 +373,6 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:16px;padding:20px 2
   .dashboard .pills button{padding:8px 12px}
   .dashboard .sec-head{align-items:start;flex-direction:column}
 }
+
+/* one grey for all secondary text, in every theme */
+.dashboard{--ink-2:var(--ink-3);font-size:var(--fs-2)}

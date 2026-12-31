@@ -57,7 +57,7 @@ class Watchlist:
         if self.path.exists():
             try:
                 raw = json.loads(self.path.read_text(encoding="utf-8"))
-                self.lists = {str(k): [str(s) for s in v][:MAX_SYMBOLS] for k, v in raw.items()}
+                self.lists = {str(k): list(dict.fromkeys(universe.RENAMED.get(str(s), str(s)) for s in v))[:MAX_SYMBOLS] for k, v in raw.items()}  # noqa: E501
                 if self.lists:
                     return
             except (json.JSONDecodeError, AttributeError):

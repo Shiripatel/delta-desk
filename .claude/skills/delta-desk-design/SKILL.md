@@ -18,7 +18,7 @@ new shared thing, add it to `design.css` and use it from every page.
 | `/watchlist` | `web/pages/watchlist.html` | Watchlist |
 | `/heatmap` | `web/pages/heatmap.html` | Heatmap |
 | `/news` | `web/pages/news.html` | News: a full-width log, one line per story (time, source code, impact, headline, stock codes); a story opens under its own line, no side panel |
-| `/analysis` | `web/pages/analysis.html` | (analysis for any symbol: `/analysis#SYMBOL/3m/<tab>`; every stock, index, FX and commodity click lands here; two tabs, Fundamental (stock-analysis layout: Overview / Financials / Statistics / Dividends / History / Profile sub-tabs; statement tables with fiscal years as columns newest first, Annual / Quarterly / TTM, bold totals, muted italic growth rows, a chart icon per row) and Technical (investing-style: chart, summary per timeframe, indicators, moving averages, pivots); no third-party widget; `/chart` redirects) |
+| `/analysis` | `web/pages/analysis.html` | (the stock page, no nav link: `/analysis#SYMBOL/3m/<tab>`; every stock, index, FX and commodity click lands here. `stocks.js` mounts the shared F&O list, head and tab strip that `/technical` also uses, and `stock.css` styles them. Tabs: Overview, Technical (opens `/technical?s=`), Financials, Statistics, Dividends, History, Profile) |
 | `/research` | `web/pages/research.html` | Research (research teams: one question, composer, example cards → team card with round stepper, five decision numbers, agent table, one closed fold per agent) |
 | `/sniper` | `web/pages/sniper.html` | Sniper: the trading terminal on the site theme like every other page (no page-scoped colours; the chart reads theme tokens); pipeline canvas on top (palette of monitor agents → `.node.mon` → `.node.gate` → `.node.ord`, SVG edges coloured by vote), then a live candle chart (overlays opt-in) and the Blotter: one dense table of timestamped BUY / SELL calls and fills, newest first |
 
@@ -27,13 +27,15 @@ The header is a filled band (`--head`, dark ink on the light themes, near-black 
 
 ## Tokens (from `design.css`)
 
-* **Scale (31 Dec 2026, Hallmark rules):** font sizes only from `--fs-1..7` (12 13 14 16 18 24 30 px); padding, margin and gap only from `--sp-1..10` (4 px grid); controls `--control-h` (36 px); table cells `--cell-y` / `--cell-x`. Weights are 400, 500 and 600 only. No text under 12 px, no small uppercase labels, and mono only for code and logs. Pages never override table font or padding.
+* **Type (31 Dec 2026):** one font, Inter, self-hosted in `web/static/fonts`. Four sizes only: 12 labels and notes (`--fs-1`), 13 data and body (`--fs-2`), 14 section titles (`--fs-3`), 18 page title and key figure (`--fs-5`). Weights 400, 500, 600. Text drawn in an SVG or canvas follows the same rule: draw at the real width or scale the font so it is 12 px on screen. Heatmap tiles are the one exception.
+* **Colour of text:** `--ink` (near-black) for data and titles, one grey (`--ink-2` = `--ink-3`) for labels and notes. Green and red only for up and down, accent only for "you are here".
+* **Spacing:** `--gutter` and `--space` 12-16 px, `--section-gap` 12 px, `--control-h` 32 px (40 on phones, with 16 px input text), `--cell-y` 6 px, `--cell-x` 12 px, `--radius` 8 px. Header 52 px, ticker 36 px. No page max-width. Never a raw size where a token exists.
 * Ground `--bg`, ink `--ink` / `--ink-2` / `--ink-3`, hairlines `--line` / `--line-2`, fills `--fill` / `--fill-2`.
 * Accent `--accent` (#F386A1) and `--accent-deep` (#D45BB6): highlights, current-tab underline, watchlist stars. Never for data.
 * Status: `--good` (up, approved), `--bad` (down, veto), `--warn` (held, upcoming). Always paired with a label or sign, never colour alone.
 * Two-series categorical: `--s1` blue, `--s2` orange (calls/puts, FII/DII). Fixed order, never cycled.
 * Diverging heat-map ramp `--dn3..--up3` with `--flat` midpoint. Every tile carries a signed label. The colour-safe toggle (`data-safe="1"` on `<html>`) swaps the up pole to blue; keep it on every page.
-* Type: JetBrains Mono 300 for data and body; Host Grotesk 500/600 for headlines and big numbers. Tabular numerals via `.num`.
+* Numbers use tabular figures (`.num`).
 * Four themes, all in `design.css`: Mist (light grey, default), White, Paper (warm), Ink (dark), Midnight (blue-black). `web/static/js/nav.js` stamps `data-theme` from the user's choice and adds the switch to the header; pages never hard-code colours. A new colour must be defined for every theme.
 
 ## Header
@@ -51,10 +53,10 @@ Below the header, `.ticker` is the index strip (NIFTY 50, BANK, FIN SERVICE, NEX
 
 ## Layout rules
 
-* `.wrap` centres content at 1360px with hairline borders on both sides. Sections are separated by hairlines, never shadows or cards with radius above 3px.
-* Every section starts with `.sec-head`: `[nn]` index, lowercase label, and a `.meta` line on the right that says what the data is and when it is from.
+* `.wrap` is full width with `--gutter` at the sides. Sections are separated by hairlines, never shadows.
+* Every section starts with a heading row: sentence-case title on the left, a 12 px `.meta` note saying what the data is and when it is from.
 * Grids use hairlines between cells (`border-right`), collapse to one column under 1000px.
-* Tables: uppercase 11px headers, right-aligned `.num` columns, sortable headers are `<button data-k>` with `data-dir` arrows.
+* Tables: sentence-case 12 px headers on one line, right-aligned `.num` columns, sortable headers are `<button data-k>` with `data-dir` arrows. A whole row is clickable when it names a stock.
 * Buttons are outlined, 2px radius; the only filled button is the current nav item and the kill switch.
 * Text wears ink tokens. Colour lives in dots, rings, tiles and signed numbers.
 
@@ -72,21 +74,21 @@ Table headers sit on `--thead`, a tone one step darker than the card and far lig
 
 ## Lessons taken from moomoo (principles, not the look)
 
-* **One readable UI sans for all text** (`--sans`, Inter with Host Grotesk as the display face for the brand and big numbers). Body 13.5px/1.55 at weight 400, headings 600, never light weights for running text. Monospace is for code and logs only; numbers use tabular figures in the sans (`.num`).
-* **Hierarchy you can scan:** page title 22px/600, section title 14px/600 in sentence case with the small mono index, meta line 11.5px muted. Secondary inks are dark enough to read (`--ink-2` ≈ 4.5:1 on the ground).
+* **One readable UI sans for all text**, never light weights for running text.
+* **Hierarchy you can scan:** page title, section title, data, label. Four steps, no more.
 * **Dashboards are card grids:** a row of stat cards, then a map or chart card beside a ranking card, then a full-width table card. Each card has a header row with title left and meta or legend right.
 * **Consistent up / down colour** on every number that moves, a range bar for the day's low–high, and a colour map (equal tiles) for a market at a glance.
 * **Tab strips** for views inside a page, pills for states, one primary action.
-* Dense but airy: 40–48px table rows, 12px card gaps, no decorative borders.
+* Dense: about 30 px table rows (48 px with a logo and two lines), 12 px gaps, no decorative borders.
 
 ## Lessons taken from Groww (principles, not the look)
 
 * Content sits in **cards** (`.card`: white-ish `--card` surface, 10px radius, hairline) on the grey ground, one card per table.
 * **Pill tabs** (`.pills`) for states such as Open / Upcoming / Closed, with a count badge; a small select for a secondary filter.
-* **Calm tables everywhere**: `.tbl-wrap` is a card (rounded, hairline, `--card` surface, 20px side margin) and every `table` has a light header band, sentence-case headers, 11px 14px cells, horizontal dividers only, hover highlight. Inside a `.card` use `.tbl-wrap` as is; use `.tbl-wrap.flush` when the table should sit edge to edge.
+* **Calm tables everywhere**: `.tbl-wrap` is a card with a light header band, `--cell-y` / `--cell-x` cells, horizontal dividers only, hover highlight. `.tbl-wrap.flush` sits edge to edge inside a `.card`.
 * **Company logos** via `DDUI.logo(symbol, name)` from `web/static/js/ui.js`: a favicon fetched by the company's domain (`deltadesk/markets/logos.py`, served at `/markets/domains`), with a **monogram** (`.mono`, two initials on a hue from the symbol) underneath as the fallback when no domain is known or the image fails.
 * Status as soft **pills** (`.pill.open|upcoming|closed|listed|info|warn`); one action per row as a quiet `.btn` (filled `.btn.primary` only for the main action on a page).
-* Generous whitespace beats more content: fewer columns, short dates ("16 Sep 2026"), rupee formatting, no jargon in headers.
+* Fewer columns, short dates ("16 Sep 2026"), rupee formatting, no jargon in headers.
 * Our own icons only: small stroke SVGs in `currentColor` (`.ico`), never stock icon packs or screenshots of other apps.
 
 ## Charts and data marks

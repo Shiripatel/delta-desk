@@ -216,10 +216,10 @@ class MarketsService:
     def fo_list(self) -> dict:
         return self.fo.view(lambda s: self._name(s)[2])
 
-    def fo_quotes(self, symbols: list[str], limit: int = 40) -> dict:
-        """Last price and day change for some F&O stocks (the lines in view on the Technical page)."""
-        keys = [s for s in dict.fromkeys(symbols) if self.fo.get(s)][:limit]
-        return {k: {"ltp": q.ltp, "pct": q.change_pct} for k, q in self.quotes.quotes(keys).items()}
+    def some_quotes(self, symbols: list[str], limit: int = 60) -> dict:
+        """Latest quotes for the symbols a page has in view; anything the app does not know is left out."""
+        keys = [s for s in dict.fromkeys(symbols) if self.fo.get(s) or self.known(s)][:limit]
+        return {k: q.json() for k, q in self.quotes.quotes(keys).items()}
 
     def peers(self, symbol: str, limit: int = 8) -> dict:
         """Same-sector companies from the index universe with quote and, when the provider is configured, valuation."""

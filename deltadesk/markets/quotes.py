@@ -186,6 +186,10 @@ def make_quotes(feed: str) -> QuoteProvider:
     if feed == "yahoo":
         from deltadesk.markets.quotes_yahoo import YahooQuotes
         return YahooQuotes()
+    if feed == "kite":
+        from deltadesk.markets.quotes_kite import KiteQuotes
+        from deltadesk.markets.quotes_yahoo import YahooQuotes
+        return KiteQuotes(YahooQuotes())
     if feed == "upstox":
         try:
             from deltadesk.markets.quotes_upstox import UpstoxQuotes

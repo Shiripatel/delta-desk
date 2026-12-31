@@ -7,6 +7,8 @@ import argparse
 import asyncio
 import sys
 
+from dotenv import load_dotenv
+
 from deltadesk.config import Settings
 from deltadesk.feeds import make_feed
 from deltadesk.pipeline import Pipeline
@@ -67,10 +69,11 @@ def main() -> None:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
+    load_dotenv(".env")                 # broker keys are read from the environment; a variable already set wins
     p = argparse.ArgumentParser(prog="deltadesk")
     sub = p.add_subparsers(dest="cmd", required=True)
     lg = sub.add_parser("login", help="broker login; caches today's access token under data/")
-    lg.add_argument("broker", choices=["upstox"])
+    lg.add_argument("broker", choices=["upstox", "kite"])
     lg.add_argument("--no-browser", action="store_true")
     im = sub.add_parser("instruments", help="show what the feed would subscribe to today")
     im.add_argument("--underlying", default=None)
@@ -89,9 +92,10 @@ def main() -> None:
             q.add_argument("--host", default="127.0.0.1")
     args = p.parse_args()
     if args.cmd == "login":
-        from dotenv import load_dotenv
-        load_dotenv()
-        from deltadesk.auth.upstox_login import login
+        if args.broker == "kite":
+            from deltadesk.auth.kite_login import login
+        else:
+            from deltadesk.auth.upstox_login import login
         login(open_browser=not args.no_browser)
         return
     if args.cmd == "instruments":
@@ -115,11 +119,12 @@ def main() -> None:
         from deltadesk.markets.track import TrackRecord
         from deltadesk.server.app import create_app
         quotes = make_quotes(pipe.s.quotes or pipe.s.feed)
-        history = YahooHistory() if quotes.name == "yahoo" else SyntheticHistory()
-        history_long = YahooHistory(range_="2y", interval="1wk") if quotes.name == "yahoo" else SyntheticHistory(days=104, weekly=True)
-        funda = YahooFundamentals() if quotes.name == "yahoo" else None
-        track = TrackRecord(YahooHistory(range_="1y"), YahooHistory(range_="5y", interval="1wk")) if quotes.name == "yahoo" else None
-        council = Council(YahooBars() if quotes.name == "yahoo" else SyntheticBars(), fundamentals=funda.council_summary if funda else None)
+        real = quotes.name != "synthetic"   # past prices and filings come from Yahoo whichever source quotes the last price
+        history = YahooHistory() if real else SyntheticHistory()
+        history_long = YahooHistory(range_="2y", interval="1wk") if real else SyntheticHistory(days=104, weekly=True)
+        funda = YahooFundamentals() if real else None
+        track = TrackRecord(YahooHistory(range_="1y"), YahooHistory(range_="5y", interval="1wk")) if real else None
+        council = Council(YahooBars() if real else SyntheticBars(), fundamentals=funda.council_summary if funda else None)
         print(f"desk feed: {pipe.feed.name} · markets quotes: {quotes.name} · history: {history.name} · http://{args.host}:{args.port}/")
         uvicorn.run(create_app(pipe, args.cycles, MarketsService(quotes=quotes, ai=AiRanker(history, history_long=history_long), council=council, fundamentals=funda, track=track), warm=True), host=args.host,  # noqa: E501
                     port=args.port, log_level="warning")

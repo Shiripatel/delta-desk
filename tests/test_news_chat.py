@@ -29,7 +29,7 @@ def test_tagging_and_impact():
     assert ril["symbols"] == ["RELIANCE"] and ril["impact"] == "bad" and "SEBI" in ril["topics"]
     flat = by["Nifty ends"]
     assert flat["impact"] == "neutral" and {"NIFTY50", "USDINR"} <= set(flat["topics"])
-    assert set(by["Tata Motor"]["symbols"]) == {"MARUTI", "TATAMOTORS"}
+    assert set(by["Tata Motor"]["symbols"]) == {"MARUTI", "TMPV"}
     assert f["counts"]["good"] >= 2 and f["counts"]["bad"] == 1
     assert [h["symbols"] for h in n.feed(symbols=["RELIANCE"])["entries"]] == [["RELIANCE"]]
     assert n.feed(impact="bad")["entries"][0]["symbols"] == ["RELIANCE"]
@@ -41,5 +41,17 @@ def test_lexicon_edge_cases():
     a = LexiconAnalyzer()
     mk = lambda t: Headline(id="x", title=t, link="", source="", published="", ts=0)  # noqa: E731
     assert a.analyse(mk("Company wins order but shares fall on weak margin"))[0] in ("neutral", "bad")
+    assert a.analyse(mk("Stock takes U-turn, crashes 6% after 16% rally in 2 weeks"))[0] == "bad"
+    assert a.analyse(mk("Market cap wiped out as stock crashes 23% in one day | Buyback board meeting date"))[0] == "bad"
     assert a.analyse(mk("Board meeting scheduled for Tuesday"))[0] == "neutral"
 
+
+
+def test_every_fo_stock_can_be_tagged():
+    from deltadesk.markets.fo_list import SECTORS
+    from deltadesk.markets.news import _alias_map
+
+    known = {s for s, _ in _alias_map()}
+    assert not set(SECTORS) - known
+    tags = {s for s, rx in _alias_map() if rx.search("zomato parent eternal, ltimindtree and tata motors rise")}
+    assert {"ETERNAL", "LTM", "TMPV"} <= tags

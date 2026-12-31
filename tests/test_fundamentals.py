@@ -5,6 +5,7 @@ from deltadesk.markets import fundamentals as fm
 from deltadesk.markets.council import Council, SyntheticBars
 
 SERIES = {
+    "rupees": True,
     "annual": {"TotalRevenue": {"2023-03-31": 100e7, "2024-03-31": 120e7, "2025-03-31": 150e7, "2026-03-31": 180e7},
                "GrossProfit": {"2026-03-31": 90e7}, "NetIncome": {"2023-03-31": 10e7, "2024-03-31": 12e7, "2025-03-31": 18e7, "2026-03-31": 27e7},  # noqa: E501
                "DilutedEPS": {"2023-03-31": 10.0, "2026-03-31": 27.0}, "StockholdersEquity": {"2026-03-31": 100e7}, "TotalDebt": {"2026-03-31": 40e7},  # noqa: E501
@@ -45,3 +46,31 @@ def test_symbols_and_cache(tmp_path, monkeypatch):
     c = Council(SyntheticBars(), fundamentals=f.council_summary)
     r = c.run("TESTCO", "1y")
     assert r["sources"]["fundamentals"].startswith("yahoo fundamentals") and any(a["group"] == "fundamental" and a["available"] for a in r["agents"])  # noqa: E501
+
+
+def test_missing_revenue_and_eps_are_worked_out():
+    s = {"rupees": True, "quarterly": {}, "trailing": {}, "monthly": [], "dividends": [], "splits": [], "meta": {},
+         "annual": {"GrossProfit": {"2026-03-31": 30e7}, "CostOfRevenue": {"2026-03-31": 70e7}, "NetIncome": {"2026-03-31": 20e7},
+                    "OrdinarySharesNumber": {"2026-03-31": 4e7}}}
+    st = fm.compose({"symbol": "X", "yahoo": "X.NS", "fetched_at": time.time(), "series": s})["statements"]["annual"]
+    assert st["TotalRevenue"]["2026-03-31"] == 100.0 and st["DilutedEPS"]["2026-03-31"] == 5.0
+
+
+def test_accounts_in_dollars_become_rupees(tmp_path, monkeypatch):
+    def row(dt, v, cur):
+        return {"asOfDate": dt, "currencyCode": cur, "reportedValue": {"raw": v}}
+
+    def get(url):
+        if "INR%3DX" in url:                                # month-end dollar rate: 80 in Mar 2025, 90 in Mar 2026
+            return {"chart": {"result": [{"timestamp": [1743249600, 1774785600], "indicators": {"quote": [{"close": [80.0, 90.0]}]}}]}}
+        if "timeseries" not in url:
+            raise OSError("no events")
+        return {"timeseries": {"result": [
+            {"meta": {"type": ["annualTotalRevenue"]}, "annualTotalRevenue": [row("2025-03-31", 1e7, "USD"), row("2026-03-31", 2e7, "USD")]},  # noqa: E501
+            {"meta": {"type": ["annualOrdinarySharesNumber"]}, "annualOrdinarySharesNumber": [row("2026-03-31", 5e7, "USD")]},
+            {"meta": {"type": ["annualNetIncome"]}, "annualNetIncome": [row("2026-03-31", 3e7, "INR")]}]}}
+    f = fm.YahooFundamentals(cache_dir=tmp_path)
+    monkeypatch.setattr(f, "_get", get)
+    a = f._fetch("X.NS")["annual"]
+    assert a["TotalRevenue"] == {"2025-03-31": 80e7, "2026-03-31": 180e7}
+    assert a["OrdinarySharesNumber"]["2026-03-31"] == 5e7 and a["NetIncome"]["2026-03-31"] == 3e7   # a count, and rupees already

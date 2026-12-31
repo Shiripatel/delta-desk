@@ -18,22 +18,22 @@ table.ai th button[data-dir="asc"]::after{content:" ↑"}
 .star[aria-pressed="true"]{color:var(--accent-deep)}
 /* radar */
 .radar{position:relative;padding:12px 16px}
-.radar svg{width:100%;height:auto;display:block;margin:0 auto;font:400 10.5px var(--sans)}
+.radar svg{width:100%;height:auto;display:block;margin:0 auto;font:400 12px var(--sans)}
 .radar .ring-r{fill:none;stroke:var(--line);stroke-width:1}
 .radar .ring-r.buy{fill:var(--up1);stroke:var(--up2)}
 .radar .ring-r.sell{stroke:var(--dn2)}
 .radar .ring-r.hold{stroke:var(--line-2)}
 .radar .spoke{stroke:var(--line);stroke-width:1}
 .radar text{fill:var(--ink-3)}
-.radar .lbl{fill:var(--ink-2);font-size:10px}
-.radar .zone{fill:var(--ink-3);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase}
+.radar .lbl{fill:var(--ink)}
+.radar .zone{fill:var(--ink-3)}
 .radar .trail{fill:none;stroke:var(--ink-3);stroke-width:1;opacity:.35;stroke-dasharray:2 2}
 .radar .pt{transition:transform .7s cubic-bezier(.4,0,.2,1);cursor:pointer}
 .radar .pt circle{stroke:var(--bg);stroke-width:1.5}
 .radar .pt.g circle{fill:var(--good)}.radar .pt.a circle{fill:var(--warn)}.radar .pt.r circle{fill:var(--bad)}
 .radar .pt.wl circle{stroke:var(--accent-deep);stroke-width:2.5}
-.radar .pt text{fill:var(--ink);font-size:9.5px;pointer-events:none}
-.radar .tip{position:absolute;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 8px;font-size:11px;border-radius:2px;white-space:nowrap;display:none}
+.radar .pt text{fill:var(--ink);pointer-events:none}
+.radar .tip{position:absolute;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 8px;font-size:var(--fs-1);border-radius:2px;white-space:nowrap;display:none}
 .rd-ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 16px 12px;font-size:var(--fs-1);color:var(--ink-2)}
 .rd-ctl button{padding:8px 12px;border:1px solid var(--line-2);border-radius:2px;font:inherit;font-size:var(--fs-1);color:inherit;background:var(--bg);cursor:pointer}
 .rd-ctl button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -48,3 +48,7 @@ table.track small{font-size:var(--fs-1);margin-left:4px;font-weight:400}
 table.track th small{display:block;margin:2px 0 0;color:var(--ink-3);text-transform:none;letter-spacing:0}
 table.track tr.base td{border-top:1px solid var(--line-2);color:var(--ink-2)}
 .track-line{padding:12px 20px;font-size:var(--fs-2);color:var(--ink);border-top:1px solid var(--line)}
+
+.radar .pt .hit{fill:transparent!important;stroke:none!important}
+#aiBody tr:has(a),.pick:has(a){cursor:pointer}
+.pick:hover{background:var(--fill)}

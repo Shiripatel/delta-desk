@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <title>Delta Desk · F&O Sniper</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500;600&family=JetBrains+Mono:wght@300;400;500&display=swap">
+<link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{var t=localStorage.getItem('dd.theme');if(t==='dark')t='ink';if(t==='paper'||t==='midnight')t='mist';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/static/css/design.css">
 <style>
@@ -509,7 +507,7 @@
   tcol();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   var markerLabels=new Map();
   function build(){if(built||!LW)return;built=true;$('#nolw').remove();
-    chart=LW.createChart($('#chart'),{autoSize:true,layout:{background:{type:'solid',color:TC.card},textColor:TC['ink-3'],fontSize:12},grid:{vertLines:{color:TC.line},horzLines:{color:TC.line}},rightPriceScale:{borderColor:TC['line-2']},timeScale:{borderColor:TC['line-2'],timeVisible:true,secondsVisible:false,rightOffset:4},crosshair:{mode:0}});
+    chart=LW.createChart($('#chart'),{autoSize:true,layout:{background:{type:'solid',color:TC.card},textColor:TC['ink-3'],fontFamily:getComputedStyle(document.body).fontFamily,fontSize:12},grid:{vertLines:{color:TC.line},horzLines:{color:TC.line}},rightPriceScale:{borderColor:TC['line-2']},timeScale:{borderColor:TC['line-2'],timeVisible:true,secondsVisible:false,rightOffset:4},crosshair:{mode:0}});
     candles=chart.addCandlestickSeries({upColor:TC.good,downColor:TC.bad,borderVisible:false,wickUpColor:TC.good,wickDownColor:TC.bad,priceLineVisible:true,lastValueVisible:true});
     vwapS=chart.addLineSeries({color:TC.warn,lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
     e9S=chart.addLineSeries({color:TC.s1,lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});

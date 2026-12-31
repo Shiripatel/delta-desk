@@ -52,7 +52,7 @@ def test_pages_and_assets():
         lim = c.get("/limits").json()
         assert lim["margin_cap"] > 0 and "max_open_structures" in lim
         an = c.get("/analysis").text
-        assert "TradingView" not in an and "/static/js/common.js" in an and 'id="pane-fundamental"' in an and "/technical?s=" in an
+        assert "TradingView" not in an and "/static/js/common.js" in an and 'id="stockTabs"' in an and "/static/js/stocks.js" in an
         assert c.get("/healthz").json()["ok"] is True
         fav = c.get("/favicon.ico")
         assert fav.status_code == 200 and fav.headers["content-type"].startswith("image/svg") and 'rel="icon"' in home
@@ -75,8 +75,12 @@ def test_pages_and_assets():
         assert 'id="tm"' in hm and 'href="/heatmap" aria-current="page"' in hm
         fu = c.get("/markets/fundamentals/RELIANCE").json()
         assert fu["symbol"] == "RELIANCE" and "error" in fu          # no provider in tests: explains itself instead of failing
-        an = c.get("/analysis").text
-        assert 'id="pane-fundamental"' in an and 'data-t="fundamental"' in an
+        ta_page = c.get("/technical").text
+        assert "/static/js/stocks.js" in ta_page and "/static/css/stock.css" in ta_page and "/static/css/stock.css" in an
+        got = c.get("/markets/quotes?symbols=HDFCBANK,INFY,NOTASTOCK").json()
+        assert set(got) == {"HDFCBANK", "INFY"} and got["INFY"]["ltp"] > 0
+        css = c.get("/static/css/design.css").text
+        assert "inter-latin.woff2" in css and c.get("/static/fonts/inter-latin.woff2").status_code == 200
         ta = c.get("/markets/technicals/HDFCBANK?tf=daily").json()
         assert ta["summary"]["overall"] in ("Strong buy", "Buy", "Neutral", "Sell", "Strong sell") and len(ta["indicators"]) == 12 and len(ta["strip"]) == 5  # noqa: E501
         assert ta["pivots"]["methods"][0]["name"] == "Classic" and ta["moving_averages"][-1]["period"] == 200

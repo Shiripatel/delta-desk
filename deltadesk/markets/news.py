@@ -37,10 +37,10 @@ STOP = set("the a an and of to in on for at by with from as is are be was were i
 ALIASES = {
     "RELIANCE": ["reliance industries", "ril", "reliance"], "INFY": ["infosys"], "TCS": ["tcs", "tata consultancy"],
     "HDFCBANK": ["hdfc bank"], "ICICIBANK": ["icici bank"], "SBIN": ["sbi", "state bank"], "ITC": ["itc"],
-    "LT": ["larsen", "l&t"], "BHARTIARTL": ["airtel", "bharti"], "MARUTI": ["maruti"], "TATAMOTORS": ["tata motors"],
+    "LT": ["larsen", "l&t"], "BHARTIARTL": ["airtel", "bharti"], "MARUTI": ["maruti"], "TMPV": ["tata motors"],
     "WIPRO": ["wipro"], "HCLTECH": ["hcl tech", "hcltech"], "KOTAKBANK": ["kotak"], "AXISBANK": ["axis bank"],
     "SUNPHARMA": ["sun pharma"], "TITAN": ["titan"], "ADANIENT": ["adani enterprises"], "ADANIPORTS": ["adani ports"],
-    "ZOMATO": ["zomato", "eternal"], "BAJFINANCE": ["bajaj finance"], "BAJAJFINSV": ["bajaj finserv"],
+    "BAJFINANCE": ["bajaj finance"], "BAJAJFINSV": ["bajaj finserv"],
     "M&M": ["mahindra"], "TATASTEEL": ["tata steel"], "JSWSTEEL": ["jsw steel"], "ONGC": ["ongc"], "NTPC": ["ntpc"],
     "POWERGRID": ["power grid"], "COALINDIA": ["coal india"], "HINDUNILVR": ["hindustan unilever", "hul"],
     "NESTLEIND": ["nestle"], "ASIANPAINT": ["asian paints"], "ULTRACEMCO": ["ultratech"], "TECHM": ["tech mahindra"],
@@ -50,15 +50,48 @@ ALIASES = {
     "SHRIRAMFIN": ["shriram finance"], "DIVISLAB": ["divi's"], "PNB": ["punjab national bank", "pnb"],
     "BANKBARODA": ["bank of baroda"], "CANBK": ["canara bank"], "LICI": ["lic"], "PAYTM": ["paytm"],
 }
+# F&O stocks outside the index universe. Names that are also everyday words are spelled out in full.
+FO_ALIASES = {
+    "360ONE": ["360 one"], "ABCAPITAL": ["aditya birla capital"], "ACUTAAS": ["acutaas"], "ADANIENSOL": ["adani energy"],
+    "ALKEM": ["alkem"], "AMBER": ["amber enterprises"], "ANANDRATHI": ["anand rathi wealth"], "ANGELONE": ["angel one"],
+    "APARINDS": ["apar industries"], "APLAPOLLO": ["apl apollo"], "ATHERENERG": ["ather energy", "ather"],
+    "BANDHANBNK": ["bandhan bank"], "BANKINDIA": ["boi shares"], "BDL": ["bharat dynamics"], "BIOCON": ["biocon"],
+    "BLUESTARCO": ["blue star"], "BSE": ["bse shares", "bse share price", "bse stock", "bse ltd"], "CAMS": ["computer age management"],
+    "CDSL": ["cdsl"], "COCHINSHIP": ["cochin shipyard"], "COROMANDEL": ["coromandel"], "CROMPTON": ["crompton"],
+    "CUB": ["city union bank"], "CUPID": ["cupid ltd", "cupid shares", "cupid share price"], "DATAPATTNS": ["data patterns"],
+    "DELHIVERY": ["delhivery"], "ENRIN": ["siemens energy india"], "ETERNAL": ["eternal", "zomato"], "FORCEMOT": ["force motors"],
+    "FORTIS": ["fortis healthcare"], "GLENMARK": ["glenmark"], "GMRAIRPORT": ["gmr airports"], "GODFRYPHLP": ["godfrey phillips"],
+    "GROWW": ["groww"], "GVT&D": ["ge vernova t&d"], "HBLENGINE": ["hbl engineering"], "HINDZINC": ["hindustan zinc"],
+    "HYUNDAI": ["hyundai motor india"], "ICICILIFE": ["icici prudential life", "icici life"], "IDEA": ["vodafone idea"],
+    "INDIANB": ["indian bank"], "INDUSTOWER": ["indus towers"], "KALYANKJIL": ["kalyan jewellers"], "KARURVYSYA": ["karur vysya"],
+    "KAYNES": ["kaynes"], "KEI": ["kei industries"], "KFINTECH": ["kfin tech", "kfintech"], "KPITTECH": ["kpit"],
+    "LAURUSLABS": ["laurus labs"], "LENSKART": ["lenskart"], "LLOYDSME": ["lloyds metals"], "LODHA": ["lodha", "macrotech"],
+    "LTF": ["l&t finance"], "LTM": ["ltimindtree"], "MAHABANK": ["bank of maharashtra"], "MANAPPURAM": ["manappuram"],
+    "MANKIND": ["mankind pharma"], "MAZDOCK": ["mazagon dock"], "MCX": ["mcx shares", "mcx share price", "mcx stock"],
+    "MFSL": ["max financial"], "MOTILALOFS": ["motilal oswal financial"], "NAM-INDIA": ["nippon life india asset", "nippon amc"],
+    "NATIONALUM": ["nalco", "national aluminium"], "NAVINFLUOR": ["navin fluorine"], "NBCC": ["nbcc"], "NHPC": ["nhpc"], "NMDC": ["nmdc"],
+    "NYKAA": ["nykaa"], "OFSS": ["oracle financial services"], "OIL": ["oil india"], "PAGEIND": ["page industries"],
+    "PATANJALI": ["patanjali foods"], "PAYTM": ["paytm", "one97"], "PETRONET": ["petronet"], "PGEL": ["pg electroplast"],
+    "PHOENIXLTD": ["phoenix mills"], "PNBHOUSING": ["pnb housing"], "POLICYBZR": ["policybazaar", "pb fintech"],
+    "POWERINDIA": ["hitachi energy"], "PREMIERENE": ["premier energies"], "PRESTIGE": ["prestige estates"], "RADICO": ["radico"],
+    "RBLBANK": ["rbl bank"], "RVNL": ["rvnl", "rail vikas"], "SAGILITY": ["sagility"], "SAIL": ["steel authority", "sail shares"],
+    "SOLARINDS": ["solar industries"], "SONACOMS": ["sona blw"], "SUPREMEIND": ["supreme industries"], "SUZLON": ["suzlon"],
+    "SWIGGY": ["swiggy"], "SYRMA": ["syrma"], "TATAELXSI": ["tata elxsi"], "TDPOWERSYS": ["td power"], "TIINDIA": ["tube investments"],
+    "TMPV": ["tata motors passenger", "tmpv"], "UJJIVANSFB": ["ujjivan"], "UNIONBANK": ["union bank of india"], "UNOMINDA": ["uno minda"],
+    "VMM": ["vishal mega mart"], "WAAREEENER": ["waaree energies"], "WOCKPHARMA": ["wockhardt"], "YESBANK": ["yes bank"],
+}
 TOPICS = {"NIFTY50": ["nifty"], "SENSEX": ["sensex"], "RBI": ["rbi", "reserve bank"], "SEBI": ["sebi"],
           "FII": ["fii", "fpi", "foreign investors"], "IPO": ["ipo"], "CRUDE": ["crude", "oil prices"],
           "GOLD": ["gold"], "USDINR": ["rupee"], "FED": ["fed ", "federal reserve", "powell"]}
 POS = ["surge", "surges", "jump", "jumps", "rally", "rallies", "soar", "record high", "profit rises", "profit jumps",
        "upgrade", "upgrades", "buyback", "order win", "bags order", "beats", "outperform", "gain", "gains", "climbs", "strong",
        "dividend", "bonus", "approval", "approves", "wins", "expands", "growth", "higher", "up ", "rises", "positive"]
-NEG = ["fall", "falls", "plunge", "plunges", "slump", "slumps", "crash", "loss", "losses", "downgrade", "downgrades",
+NEG = ["fall", "falls", "plunge", "plunges", "slump", "slumps", "crash", "crashes", "falling", "slips", "sinks", "wiped out",
+       "loss", "losses", "downgrade", "downgrades",
        "probe", "fraud", "default", "penalty", "misses", "weak", "cuts", "cut ", "lower", "down ", "decline", "declines", "drop", "drops",
        "sell-off", "selloff", "tumbles", "slides", "concern", "warning", "ban", "fine", "layoffs", "negative", "resigns"]
+# a big move outweighs the reason beside it
+HEAVY = {"crash", "crashes", "plunge", "plunges", "tumbles", "wiped out", "surge", "surges", "soar"}
 
 
 @dataclass
@@ -95,7 +128,7 @@ class LexiconAnalyzer:
         has = lambda w: re.search(r"(?<![a-z])" + re.escape(w.strip()) + r"(?![a-z])", t) is not None  # noqa: E731
         pos = [w for w in POS if has(w)]
         neg = [w for w in NEG if has(w)]
-        score = len(pos) - len(neg)
+        score = sum(1 + (w in HEAVY) for w in pos) - sum(1 + (w in HEAVY) for w in neg)
         if score >= 1:
             return "good", min(0.9, 0.45 + 0.15 * score), "positive cues: " + ", ".join(w.strip() for w in pos)
         if score <= -1:
@@ -108,8 +141,9 @@ class LexiconAnalyzer:
 def _alias_map() -> list[tuple[str, re.Pattern]]:
     out: list[tuple[str, re.Pattern]] = []
     syms = all_symbols()
-    for s, c in syms.items():
-        names = {c.name.lower()} | set(ALIASES.get(s, []))
+    known = {s: {c.name.lower()} | set(ALIASES.get(s, [])) | set(FO_ALIASES.get(s, [])) for s, c in syms.items()}
+    known.update({s: set(n) for s, n in FO_ALIASES.items() if s not in syms})
+    for s, names in known.items():
         for n in names:
             if len(n) < 3:
                 continue
