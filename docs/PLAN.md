@@ -5,7 +5,7 @@ Robinhood, but the product is different: the user does not scroll charts and tap
 agents prepares a plan from previous sessions, sits on armed levels during the day, and fires one typed,
 risk-checked order when the market hands over the opportunity. The human sets limits and approves.
 
-This document is the working plan. `README.md` stays the short overview.
+This document is the working plan, not an implementation status ledger. For current code-verified state use [STATUS.md](STATUS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [code inventory](CODE-INVENTORY.md). Historical regulatory/provider assumptions in this plan require fresh verification before any live integration; paper execution remains the documented boundary. `README.md` stays the short overview.
 
 ## 1. Product principles
 

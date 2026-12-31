@@ -4,10 +4,10 @@
 |---|---|
 | Document | Business Requirements Document (BRD) |
 | Product | Delta Desk, an agentic research and trading desk for Indian markets |
-| Version | 1.0 |
+| Version | 1.1 (implementation alignment; draft) |
 | Date | 31 December 2026 |
 | Owner | Shirish Patel (product owner) |
-| Status | Draft for review |
+| Status | Draft for review; code alignment checked against `f1e0195`. Regulatory section is an existing planning assumption, not independently verified legal guidance; verify applicable broker/regulatory requirements before any live implementation. |
 | Related | [ARCHITECTURE.md](ARCHITECTURE.md) · [PLAN.md](PLAN.md) · [ROADMAP.md](ROADMAP.md) · [STATUS.md](STATUS.md) |
 
 ---
@@ -104,7 +104,7 @@ Priority: **M** must have for launch, **S** should have, **C** could have. Statu
 
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
-| FR-10 | Stock analysis page: fundamentals (statements, ratios, dividends, history, profile) and technicals (chart, indicators, pivots, verdict per timeframe) | M | Built |
+| FR-10 | Stock analysis fundamentals (statements, ratios, dividends, history, profile) and dedicated Technical page (F&O list, factors, pivots, patterns, chart, timeframes) | M | Implemented; Technical links redirect to dedicated page. |
 | FR-11 | Quant backtest of a moving-average rule on daily bars, with costs, equity curve and trade list | S | Built |
 | FR-12 | Research teams: a multi-agent run on one stock with visible tool calls and one typed decision (Investment Committee; Research Desk with a five-point rating and cited sources) | M | Built, rules mode; LLM mode untested on a live key |
 | FR-13 | Compare two saved research reports side by side | C | Built |
@@ -162,7 +162,7 @@ Priority: **M** must have for launch, **S** should have, **C** could have. Statu
 | NFR-05 | Availability | Feed heartbeat, gap detection and automatic reconnect (target for the broker feed) |
 | NFR-06 | Security | Secrets only in environment variables; owner token on every write; no credentials in the repository |
 | NFR-07 | Transparency | Every modelled or sample figure is labelled (delayed, computed, rules model v0) and every page says it is not investment advice |
-| NFR-08 | Usability | One line per agent, explanations in tooltips, phone layout at 400 px with no sideways scroll, four themes, a colour-safe mode |
+| NFR-08 | Usability | One line per agent, explanations in tooltips, phone layout at 400 px with no sideways scroll, three maintained themes (Mist, White, Ink), a colour-safe mode |
 | NFR-09 | Quality | Lint and the full test suite pass in CI on every push |
 | NFR-10 | Portability | Feed and broker sit behind interfaces; changing vendor is a configuration change |
 
