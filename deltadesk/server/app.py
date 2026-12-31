@@ -30,7 +30,7 @@ PAGES = WEB / "pages"
 PAGE_ROUTES = {"/": "home.html", "/watchlist": "watchlist.html", "/heatmap": "heatmap.html", "/news": "news.html",
                "/sniper": "sniper.html",
                "/quant": "quant.html", "/quant/compare": "compare.html", "/screener": "screener.html",
-               "/analysis": "analysis.html", "/beta": "beta.html", "/legal": "legal.html"}
+               "/analysis": "analysis.html", "/technical": "technical.html", "/beta": "beta.html", "/legal": "legal.html"}
 
 
 class AgentChatIn(BaseModel):
@@ -388,6 +388,10 @@ def create_app(pipeline: Pipeline, cycles: int | None = None, markets: MarketsSe
     async def m_technicals(symbol: str, tf: str = "daily"):
         return JSONResponse(await asyncio.to_thread(markets.technicals, symbol, tf))
 
+    @app.get("/markets/ta/{symbol}")
+    async def m_ta(symbol: str, tf: str = "1h"):
+        return JSONResponse(await asyncio.to_thread(markets.ta_view, symbol, tf))
+
     @app.get("/markets/peers/{symbol}")
     async def m_peers(symbol: str):
         return JSONResponse(await asyncio.to_thread(markets.peers, symbol))
@@ -513,6 +517,14 @@ def create_app(pipeline: Pipeline, cycles: int | None = None, markets: MarketsSe
     async def m_watchlist_remove(name: str, symbol: str):
         markets.watchlist.remove(name, symbol.upper() if not symbol.startswith("FUT:") else symbol)
         return JSONResponse(markets.watchlists())
+
+    @app.get("/markets/fo")
+    async def m_fo():
+        return JSONResponse(await asyncio.to_thread(markets.fo_list))
+
+    @app.post("/markets/fo/review", dependencies=OWNER)
+    async def m_fo_review():
+        return JSONResponse(await asyncio.to_thread(markets.fo.review, True))
 
     @app.post("/markets/refresh-constituents", dependencies=OWNER)
     async def m_refresh():

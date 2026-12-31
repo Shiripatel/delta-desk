@@ -34,6 +34,9 @@ class Warmer:
 
     def fast(self) -> None:
         m = self.m
+        fo = getattr(m, "fo", None)
+        if fo is not None and fo.due():   # the F&O list is reviewed every 15 days (SEBI / NSE revise eligibility)
+            self._step("F&O list review", lambda: self.log(f"warm: F&O review {fo.review()}"))
         self._step("indices", m.indices)
         self._step("news", lambda: m.news.refresh())
         try:

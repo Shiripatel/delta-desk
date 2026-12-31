@@ -27,6 +27,7 @@ The header is a filled band (`--head`, dark ink on the light themes, near-black 
 
 ## Tokens (from `design.css`)
 
+* **Scale (31 Dec 2026, Hallmark rules):** font sizes only from `--fs-1..7` (12 13 14 16 18 24 30 px); padding, margin and gap only from `--sp-1..10` (4 px grid); controls `--control-h` (36 px); table cells `--cell-y` / `--cell-x`. Weights are 400, 500 and 600 only. No text under 12 px, no small uppercase labels, and mono only for code and logs. Pages never override table font or padding.
 * Ground `--bg`, ink `--ink` / `--ink-2` / `--ink-3`, hairlines `--line` / `--line-2`, fills `--fill` / `--fill-2`.
 * Accent `--accent` (#F386A1) and `--accent-deep` (#D45BB6): highlights, current-tab underline, watchlist stars. Never for data.
 * Status: `--good` (up, approved), `--bad` (down, veto), `--warn` (held, upcoming). Always paired with a label or sign, never colour alone.

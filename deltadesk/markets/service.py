@@ -34,6 +34,8 @@ class MarketsService:
         self.research = Research(self, self.agent.llm)
         self._wl_stats: dict[str, tuple[float, dict]] = {}
         self.watchlist = watchlist or Watchlist()
+        from deltadesk.markets.fo_list import FoList
+        self.fo = FoList()
         self.news = news or NewsService()
         universe.load_cached()
 
@@ -201,6 +203,18 @@ class MarketsService:
         out["symbol"] = symbol
         out["source"] = self.council.bars.name
         return out
+
+    def ta_view(self, symbol: str, tf: str = "1h") -> dict:
+        from deltadesk.markets.ta_view import view
+        out = view(self, symbol, tf)
+        fo = self.fo.get(out["symbol"])
+        if fo:   # names and lot sizes for F&O stocks outside the index universe
+            out["name"] = out["name"] if out["kind"] == "stock" else fo["name"]
+            out["lot"] = fo["lot"]
+        return out
+
+    def fo_list(self) -> dict:
+        return self.fo.view(lambda s: self._name(s)[2])
 
     def peers(self, symbol: str, limit: int = 8) -> dict:
         """Same-sector companies from the index universe with quote and, when the provider is configured, valuation."""
