@@ -185,4 +185,4 @@ def test_track_record_endpoint_and_home_section():
         assert c.get("/markets/track?index=BANKNIFTY&mode=long").json()["unit"] == "weeks"
         home = c.get("/").text
         assert 'id="trBody"' in home and 'id="rec"' in home and "track record" in home
-        assert "DDAI.track(" in c.get("/static/js/home.js").text and "track:track" in c.get("/static/js/ai.js").text and ".zdot" in c.get("/static/css/ai.css").text
+        assert "DDAI.track(" in c.get("/static/js/home.js").text and "track:track" in c.get("/static/js/ai.js").text and ".zdot" in c.get("/static/css/ai.css").text  # noqa: E501
