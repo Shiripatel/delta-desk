@@ -11,65 +11,53 @@
 <script>try{var t=localStorage.getItem('dd.theme');if(t==='dark')t='ink';if(t==='paper'||t==='midnight')t='mist';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/static/css/design.css">
 <style>
+/* the wire: one line per story, newest first; a story opens under its own line */
 main > section{border:0}
-.filters{display:flex;gap:12px;align-items:center;padding:0 0 var(--space);font-size:var(--fs-1);color:var(--ink-2);flex-wrap:wrap}
-.filters .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
-.filters .seg button{padding:10px clamp(6px,1vw,11px);border-right:1px solid var(--line);font-size:var(--fs-1)}
-.filters .seg button:last-child{border-right:0}
-.filters .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.filters .seg button.g[aria-pressed="true"]{background:var(--good)}.filters .seg button.r[aria-pressed="true"]{background:var(--bad)}
-.search{position:relative;min-width:220px;flex:1;max-width:360px}
-.search input{width:100%;padding:12px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);font-size:var(--fs-1)}
-.search .sug{position:absolute;left:0;right:0;top:100%;z-index:6;background:var(--bg);border:1px solid var(--line-2);max-height:240px;overflow:auto;display:none}
-.search .sug button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);font-size:var(--fs-1)}
+.dashboard .intro{padding:var(--sp-4) 0 var(--sp-3);gap:var(--sp-2) var(--sp-3);justify-content:flex-start}
+.dashboard .intro h1{font-size:var(--fs-6);margin-right:var(--sp-2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.seg button{height:34px;padding:0 var(--sp-3);border-right:1px solid var(--line);font-size:var(--fs-1);white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.search{position:relative;flex:0 1 200px;min-width:140px}
+.dashboard .search input{width:100%;height:var(--control-h);min-height:0;padding:0 var(--sp-3);border:1px solid var(--line-2);border-radius:8px;background:var(--card);font-size:var(--fs-1)}
+.search .sug{position:absolute;left:0;min-width:260px;top:100%;z-index:6;background:var(--card);border:1px solid var(--line-2);max-height:240px;overflow:auto;display:none}
+.search .sug button{display:block;width:100%;text-align:left;padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--line);font-size:var(--fs-1)}
 .search .sug button:hover{background:var(--fill)}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:8px;padding:3px 8px;border:1px solid var(--line-2);border-radius:3px;font-size:var(--fs-1)}
-.chip button{color:var(--ink-3);padding:0}
-.chip button:hover{color:var(--bad)}
-.live{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:var(--fs-1);color:var(--ink-3)}
-/* flow */
-.wire{display:grid;gap:var(--space);align-items:start;grid-template-columns:minmax(0,1.6fr) minmax(280px,.8fr)}
-.wire > div{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
-.wire .left{overflow:clip}
-@media(min-width:1101px){#flow{overflow:auto;max-height:max(320px,calc(100dvh - 380px))}}
-.flowhead{display:grid;grid-template-columns:46px minmax(80px,110px) minmax(0,1fr) 132px;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--fill);font-size:var(--fs-1);letter-spacing:0;text-transform:none;color:var(--ink-3)}
-.item{display:grid;grid-template-columns:46px minmax(80px,110px) minmax(0,1fr) 132px;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);cursor:pointer;align-items:start}
-.item .src{font-size:var(--fs-1);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:2px}
-.item:hover,.item[aria-selected="true"]{background:var(--fill)}
-.item.new{animation:in .8s ease-out}
-@keyframes in{from{background:color-mix(in srgb,var(--accent) 22%,transparent)}to{background:transparent}}
-.item .t{font-size:var(--fs-1);color:var(--ink-3);padding-top:2px}
-.item .h:hover{text-decoration:underline;text-underline-offset:3px}
-.item .h{text-align:left;overflow-wrap:anywhere;font:500 var(--fs-3)/1.5 var(--sans);letter-spacing:-.01em}
-.item .s{font-size:var(--fs-1);color:var(--ink-3);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sym{display:inline-block;padding:1px 8px;border:1px solid var(--line-2);border-radius:2px;font-size:var(--fs-1);letter-spacing:.04em}
-.imp{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-1);letter-spacing:0;text-transform:none;padding:3px 8px;border-radius:2px;border:1px solid var(--line-2);white-space:nowrap}
-.imp i{display:inline-block;width:7px;height:7px;border-radius:50%}
-.imp.good{border-color:var(--good);color:var(--good)}.imp.good i{background:var(--good)}
-.imp.bad{border-color:var(--bad);color:var(--bad)}.imp.bad i{background:var(--bad)}
-.imp.neutral{color:var(--ink-3)}.imp.neutral i{background:var(--ink-3)}
-/* detail */
-.detail{padding:var(--space)}
-.detail h3{margin:0 0 8px;font:600 var(--fs-5)/1.4 var(--sans);letter-spacing:-.02em}
-.detail .ai{display:flex;align-items:center;gap:8px;margin:8px 0 8px;font-size:var(--fs-1);letter-spacing:0;text-transform:none;color:var(--accent-deep)}
-.detail .ai::before{content:'✢'}
-.detail .meta{font-size:var(--fs-1);color:var(--ink-3);margin-bottom:12px}
-.detail p{margin:0 0 12px;font-size:var(--fs-2);color:var(--ink-2)}
-.detail .why{font-size:var(--fs-1);color:var(--ink-2);padding:8px 12px;background:var(--fill);border-radius:2px}
-.detail .rel{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.detail .rel a{padding:8px 12px;border:1px solid var(--line);border-radius:3px;font-size:var(--fs-1)}
-.detail .rel a:hover{background:var(--fill)}
-.detail .open{display:inline-block;margin-top:12px;font-size:var(--fs-1);text-decoration:underline}
-#detail{scroll-margin-top:calc(var(--sticky-top,64px) + 64px)}
-  #flow > .detail{border-block:1px solid var(--line);background:var(--bg)}
-  @media (max-width:1100px){#storyPanel{display:none}.wire{grid-template-columns:1fr}.wire .left{max-height:none;min-height:0;border-bottom:1px solid var(--line)}}
-@media (max-width:760px){
-  /* phone: time · source · impact on one line, the headline under them */
-  .flowhead{display:none}
-  .item{grid-template-columns:auto 1fr auto;grid-template-areas:"t src imp" "body body body";gap:4px 12px;padding:16px 16px}
-  .item .t{grid-area:t}.item .src{grid-area:src;padding-top:0}.item .imp{grid-area:imp}.item > div{grid-area:body}
-  .item .src br{display:none}.item .src .muted{margin-left:8px}
+.chips{display:flex;gap:var(--sp-1);flex-wrap:wrap}.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:var(--sp-2);padding:3px 8px;border:1px solid var(--line-2);border-radius:3px;font-size:var(--fs-1)}
+.chip button{color:var(--ink-3);padding:0}.chip button:hover{color:var(--bad)}
+.live{display:inline-flex;align-items:center;gap:var(--sp-2);margin-left:auto;font-size:var(--fs-1);color:var(--ink-3)}
+#flow{background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);overflow:auto;height:max(360px,calc(100dvh - 200px))}
+.day{position:sticky;top:0;z-index:1;padding:var(--sp-1) var(--sp-4);background:var(--thead);border-bottom:1px solid var(--line-2);font:500 var(--fs-1)/20px var(--sans);color:var(--ink-2)}
+.item{display:grid;grid-template-columns:40px 40px 36px minmax(0,1fr) auto;gap:var(--sp-3);align-items:baseline;padding:3px var(--sp-4);border-bottom:1px solid var(--line);font-size:var(--fs-2);line-height:22px;cursor:pointer}
+.item:hover,.item.on{background:var(--fill)}
+.item.new{animation:in 2s ease-out}
+@keyframes in{from{background:color-mix(in srgb,var(--accent) 26%,transparent)}to{background:transparent}}
+.item .t,.item .src{font-size:var(--fs-1);color:var(--ink-3)}
+.item .t{color:var(--ink-2)}
+.item .h{display:block;width:100%;padding:0;text-align:left;font:inherit;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .h:focus-visible{outline-offset:-2px}
+.item.on .h{white-space:normal;font-weight:500}
+.imp{font-size:var(--fs-1);font-weight:500;color:var(--ink-3)}
+.imp.good{color:var(--good)}.imp.bad{color:var(--bad)}
+.syms{display:flex;gap:var(--sp-2);font-size:var(--fs-1);white-space:nowrap}
+.syms a{color:var(--ink-2);font-weight:500}.syms a:hover{color:var(--ink);text-decoration:underline}
+.syms span{color:var(--ink-3)}
+.detail{padding:var(--sp-2) var(--sp-4) var(--sp-3) calc(var(--sp-4) + 152px);border-bottom:1px solid var(--line-2);background:var(--fill);font-size:var(--fs-2);line-height:1.55;color:var(--ink-2)}
+.detail p{margin:0 0 var(--sp-1);max-width:90ch}
+.detail .meta{font-size:var(--fs-1);color:var(--ink-3)}
+.detail .rel{display:flex;gap:var(--sp-1) var(--sp-4);flex-wrap:wrap;font-size:var(--fs-1)}
+.detail .rel a{text-decoration:underline;text-underline-offset:3px;padding:var(--sp-1) 0}
+@media(max-width:760px){
+  .live{margin-left:0}
+  #flow{height:auto;overflow:visible}
+  .day{position:static}
+  .item{grid-template-columns:auto auto auto minmax(0,1fr);gap:0 var(--sp-3);padding:var(--sp-2) var(--sp-3)}
+  .item .hl{grid-row:2;grid-column:1/-1}
+  .item .h{white-space:normal;line-height:20px;min-height:24px}
+  .syms{justify-content:flex-end;overflow:hidden}
+  .detail{padding:var(--sp-2) var(--sp-3) var(--sp-3)}
 }
 </style>
 </head>
@@ -85,22 +73,14 @@ main > section{border:0}
 <main class="wrap">
 <div class="ticker" id="ticker"><span class="src">loading indices…</span></div>
 
-<div class="intro"><div><h1>News</h1><p>Filter market headlines by stock and estimated impact.</p></div></div>
-<section>
-  <div class="filters">
-    <span class="seg" id="impSeg"><button data-imp="" aria-pressed="true">all</button><button data-imp="good" class="g">good</button><button data-imp="bad" class="r">bad</button><button data-imp="neutral">no impact</button></span>
-    <span class="seg" id="scope"><button data-scope="all" aria-pressed="true">everything</button><button data-scope="watch">my watchlist</button><button data-scope="pick">picked stocks</button></span>
-    <div class="search"><input aria-label="Filter news by stock" id="q" placeholder="add a stock to filter · e.g. Reliance, TCS" autocomplete="off"><div class="sug" id="sug"></div></div>
-    <div class="chips" id="chips"></div>
-    <span class="live"><span class="dot on"></span><span id="liveMeta">connecting</span></span>
-  </div>
-  <div class="wire">
-    <div class="left"><div class="flowhead"><span>time</span><span>source</span><span>headline</span><span>impact</span></div><div id="flow"></div></div>
-    <div id="storyPanel">
-      <div class="detail" id="detail" tabindex="-1" aria-live="polite"><h3>Pick a headline</h3></div>
-    </div>
-  </div>
-</section>
+<div class="intro"><h1>News</h1>
+  <span class="seg" id="impSeg" role="group" aria-label="Impact"><button data-imp="" aria-pressed="true">All</button><button data-imp="good" aria-pressed="false">Good</button><button data-imp="bad" aria-pressed="false">Bad</button><button data-imp="neutral" aria-pressed="false">No impact</button></span>
+  <span class="seg" id="scope" role="group" aria-label="Stocks"><button data-scope="all" aria-pressed="true">Everything</button><button data-scope="watch" aria-pressed="false">Watchlist</button><button data-scope="pick" aria-pressed="false">Picked</button></span>
+  <div class="search"><input aria-label="Filter news by stock" id="q" placeholder="Add a stock" autocomplete="off"><div class="sug" id="sug"></div></div>
+  <div class="chips" id="chips"></div>
+  <span class="live"><span class="dot on"></span><span id="liveMeta">connecting</span></span>
+</div>
+<section><div id="flow" aria-label="Headlines, newest first"></div></section>
 </main>
 
 <footer><div class="wrap"><div>Delta Desk · news wire. Nothing here is investment advice.</div><div>DD.NEWS.0S1</div></div></footer>
@@ -122,22 +102,39 @@ main > section{border:0}
 
   var state={impact:'',scope:'all',picks:[],selected:null,seen:{},lastTs:0,watch:[]};
   try{state.picks=JSON.parse(localStorage.getItem('dd.news.picks')||'[]')}catch(e){}
-  function ago(ts){if(!ts)return '';var s=Math.max(0,(Date.now()/1000-ts));return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'}
   function symbolsParam(){if(state.scope==='watch')return state.watch;if(state.scope==='pick')return state.picks;return []}
   function renderChips(){$('#chips').innerHTML=state.picks.map(function(s){return '<span class="chip">'+esc(s)+'<button data-rm="'+esc(s)+'" title="remove">✕</button></span>'}).join('')}
   $('#chips').addEventListener('click',function(e){var b=e.target.closest('button[data-rm]');if(!b)return;state.picks=state.picks.filter(function(x){return x!==b.dataset.rm});save();renderChips();reload()});
   function save(){try{localStorage.setItem('dd.news.picks',JSON.stringify(state.picks))}catch(e){}}
-  function impBadge(h){return '<span class="imp '+h.impact+'" title="'+esc(h.reason)+'"><i></i>'+(h.impact==='neutral'?'no impact':h.impact)+' · '+Math.round(h.confidence*100)+'%</span>'}
-  function row(h,isNew){var src=h.source.split('·');return '<div class="item'+(isNew?' new':'')+'" data-id="'+esc(h.id)+'" aria-selected="'+(state.selected===h.id)+'"><span class="t num">'+ago(h.ts)+'</span><span class="src" title="'+esc(h.source)+'">'+esc(src[0].trim())+(src[1]?'<br><span class="muted">'+esc(src[1].trim())+'</span>':'')+'</span><div><a class="h" href="#detail">'+esc(h.title)+'</a>'+((h.symbols.length||h.topics.length)?'<div class="s">'+h.symbols.map(function(s){return '<a class="sym" href="/analysis#'+esc(s)+'/3m" title="chart">'+esc(s)+'</a>'}).join(' ')+(h.topics.length?' <span class="muted">'+esc(h.topics.join(' · ').toLowerCase())+'</span>':'')+'</div>':'')+'</div>'+impBadge(h)+'</div>'}
-  function render(d,initial){var flow=$('#flow');var syms=symbolsParam();
-    if(initial){flow.innerHTML=d.entries.map(function(h){state.seen[h.id]=1;return row(h,false)}).join('')||'<div class="note">no headlines match'+(d.errors&&Object.keys(d.errors).length?' · some feeds unreachable':'')+'</div>'}
-    else{var fresh=d.entries.filter(function(h){return !state.seen[h.id]});if(fresh.length){fresh.reverse().forEach(function(h){state.seen[h.id]=1});flow.insertAdjacentHTML('afterbegin',fresh.reverse().map(function(h){return row(h,true)}).join(''))}}
-    $('#liveMeta').textContent=d.total+' stories · '+d.counts.good+' good · '+d.counts.bad+' bad · '+d.counts.neutral+' no impact · '+(d.fetched_at?'refreshed '+new Date(d.fetched_at*1000).toTimeString().slice(0,5):'')+(syms.length?' · filter: '+syms.join(', '):'')+' · '+d.analyzer}
-  function url(){var q=[];var syms=symbolsParam();if(syms.length)q.push('symbols='+encodeURIComponent(syms.join(',')));if(state.impact)q.push('impact='+state.impact);q.push('limit=120');return '/news/feed?'+q.join('&')}
+  /* times are IST whatever the reader's clock says */
+  function ist(ts){return new Date((ts+19800)*1000)}
+  function hm(ts){return ts?ist(ts).toISOString().slice(11,16):'--:--'}
+  function day(ts){return ts?ist(ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}):'Undated'}
+  var CODE={'Economic Times':'ET','Mint':'MINT','Moneycontrol':'MC','Business Standard':'BS'};
+  function code(s){var n=s.split('·')[0].trim();return CODE[n]||n.slice(0,4).toUpperCase()}
+  function impact(h){return '<span class="imp '+esc(h.impact)+'" title="'+esc((h.impact==='neutral'?'No impact':h.impact==='good'?'Good':'Bad')+' · '+Math.round(h.confidence*100)+'% · '+h.reason)+'">'+(h.impact==='good'?'Good':h.impact==='bad'?'Bad':'–')+'</span>'}
+  function row(h,isNew){var on=state.selected===h.id,more=h.symbols.length-3;
+    return '<div class="item'+(isNew?' new':'')+(on?' on':'')+'" data-id="'+esc(h.id)+'"><span class="t num">'+hm(h.ts)+'</span><span class="src" title="'+esc(h.source)+'">'+esc(code(h.source))+'</span>'+impact(h)+
+      '<span class="hl"><button type="button" class="h" aria-expanded="'+on+'" title="'+esc(h.title)+'">'+esc(h.title)+'</button></span>'+
+      '<span class="syms">'+h.symbols.slice(0,3).map(function(s){return '<a href="/analysis#'+esc(s)+'/3m">'+esc(s)+'</a>'}).join('')+(more>0?'<span title="'+esc(h.symbols.slice(3).join(', '))+'">+'+more+'</span>':'')+'</span></div>'}
+  var detail=document.createElement('div');detail.className='detail';detail.id='detail';detail.setAttribute('aria-live','polite');
+  function rowOf(id){return $$('.item').filter(function(x){return x.dataset.id===id})[0]}
+  function render(d,initial){var flow=$('#flow'),syms=symbolsParam();
+    var fresh=d.entries.filter(function(h){return !state.seen[h.id]}).map(function(h){return h.id});
+    if(initial||fresh.length){
+      var top=flow.scrollTop,tall=flow.scrollHeight,f=document.activeElement,fid=f&&f.classList.contains('h')?f.closest('.item').dataset.id:null,last='';
+      flow.innerHTML=d.entries.map(function(h){var k=day(h.ts),head=k===last?'':'<div class="day">'+k+'</div>';last=k;return head+row(h,!initial&&fresh.indexOf(h.id)>=0)}).join('')||'<div class="note">No headlines match</div>';
+      d.entries.forEach(function(h){state.seen[h.id]=1});
+      var open=state.selected&&rowOf(state.selected);if(open)open.after(detail);else state.selected=null;
+      if(!initial&&top>0)flow.scrollTop=top+flow.scrollHeight-tall;   // new lines never move what is being read
+      if(fid&&rowOf(fid))rowOf(fid).querySelector('.h').focus({preventScroll:true});
+    }
+    var bad=Object.keys(d.errors||{});
+    $('#liveMeta').textContent=d.entries.length+' stories · '+(d.fetched_at?hm(d.fetched_at)+' IST':'');
+    $('#liveMeta').title=d.counts.good+' good, '+d.counts.bad+' bad, '+d.counts.neutral+' no impact · impact by '+d.analyzer+(bad.length?' · not reachable: '+bad.join(', '):'')+(syms.length?' · '+syms.join(', '):'')}
+  function url(){var q=[];var syms=symbolsParam();if(syms.length)q.push('symbols='+encodeURIComponent(syms.join(',')));if(state.impact)q.push('impact='+state.impact);q.push('limit=200');return '/news/feed?'+q.join('&')}
   function reload(){
     state.selected=null;
-    $('#storyPanel').appendChild($('#detail'));
-    $('#detail').innerHTML='<h3>Pick a headline</h3>';
     state.seen={};var endpoint=url();get(endpoint).then(function(d){if(url()===endpoint)render(d,true)}).catch(function(e){$('#liveMeta').textContent='failed: '+e})}
   function poll(){if(document.hidden)return;var endpoint=url();get(endpoint).then(function(d){if(url()===endpoint)render(d,false)}).catch(function(){})}
   $('#impSeg').addEventListener('click',function(e){var b=e.target.closest('button[data-imp]');if(!b)return;state.impact=b.dataset.imp;$$('#impSeg button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});reload()});
@@ -150,26 +147,25 @@ main > section{border:0}
     state.scope='pick';$$('#scope button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.scope==='pick'))});reload()});
   document.addEventListener('click',function(e){if(!e.target.closest('.search'))sug.style.display='none'});
 
-  /* detail */
-  $('#flow').addEventListener('click',function(e){if(e.target.closest('a.sym'))return;var it=e.target.closest('.item');if(!it)return;e.preventDefault();select(it.dataset.id)});
-  var narrow=window.matchMedia('(max-width:1100px)');
-  function placeDetail(){
-    var row=$('.item[aria-selected="true"]');
-    if(narrow.matches&&row)row.after($('#detail'));
-    else $('#storyPanel').appendChild($('#detail'));
-  }
-  narrow.addEventListener('change',placeDetail);
-  function select(id){state.selected=id;$$('.item').forEach(function(x){x.setAttribute('aria-selected',String(x.dataset.id===id))});
-    placeDetail();
-    $('#detail').textContent='Loading story…';
+  /* open a story under its line; click again or Escape closes it, up and down arrows walk the lines */
+  $('#flow').addEventListener('click',function(e){if(e.target.closest('a'))return;var it=e.target.closest('.item');if(it)select(it.dataset.id)});
+  $('#flow').addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&state.selected){var o=rowOf(state.selected);select(state.selected);if(o)o.querySelector('.h').focus();return}
+    if(!e.target.classList.contains('h')||(e.key!=='ArrowDown'&&e.key!=='ArrowUp'))return;
+    e.preventDefault();var all=$$('.item .h'),n=all[all.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)];if(n)n.focus()});
+  function select(id){
+    state.selected=state.selected===id?null:id;
+    $$('.item').forEach(function(x){var on=x.dataset.id===state.selected;x.classList.toggle('on',on);x.querySelector('.h').setAttribute('aria-expanded',String(on))});
+    if(!state.selected){detail.remove();return}
+    detail.textContent='Loading…';rowOf(id).after(detail);
     get('/news/item?id='+encodeURIComponent(id)).then(function(h){
       if(state.selected!==id)return;
       if(!h)throw Error('Story unavailable');
-      var summary=(h.description||'').split(/(?<=[.!?])\s/).slice(0,2).join(' ');
-      $('#detail').innerHTML='<h3>'+esc(h.title)+'</h3><div class="meta">'+esc(h.source)+(h.published?' · '+esc(h.published.replace('T',' ').slice(0,16)):'')+'</div>'+
-        '<div class="ai">AI generated summary · rules v0</div><div class="why">'+impBadge(h)+' &nbsp;'+(summary?esc(summary)+' ':'')+'Impact: '+esc(h.reason)+'.</div>'+(h.symbols.length?'<div class="rel">'+h.symbols.map(function(s){return '<a href="/analysis#'+esc(s)+'/3m"><b>'+esc(s)+'</b> · chart →</a><a href="/quant?q='+esc(s)+'">Quant</a>'}).join('')+'</div>':'')+(h.link?'<a class="open" href="'+esc(h.link)+'" target="_blank" rel="noopener">open the full article ↗</a>':'');
-      if(narrow.matches)$('#detail').scrollIntoView({block:'nearest'});
-    }).catch(function(){if(state.selected===id)$('#detail').textContent='Story unavailable. Select another headline.'})}
+      var text=(h.description||'').replace(/&nbsp;/g,' ').trim().split(/(?<=[.!?])\s/).slice(0,2).join(' ');
+      detail.innerHTML=(text?'<p>'+esc(text)+'</p>':'')+'<p class="meta">'+esc(h.source)+' · '+(h.impact==='neutral'?'No impact':h.impact==='good'?'Good':'Bad')+' '+Math.round(h.confidence*100)+'%, '+esc(h.reason)+' · rules v0</p>'+
+        '<div class="rel">'+(h.link?'<a href="'+esc(h.link)+'" target="_blank" rel="noopener">Full article ↗</a>':'')+h.symbols.map(function(s){return '<a href="/analysis#'+esc(s)+'/3m">'+esc(s)+' analysis</a><a href="/technical?s='+esc(encodeURIComponent(s))+'">'+esc(s)+' technical</a>'}).join('')+'</div>';
+      detail.scrollIntoView({block:'nearest'});
+    }).catch(function(){if(state.selected===id)detail.textContent='Story unavailable'})}
 
   DD.ticker({endpoint:'/markets/indicators',order:['NIFTY50','BANKNIFTY','FINNIFTY','SENSEX','INDIAVIX','USDINR','GOLD','BRENT','BTC','US10Y'],every:10000});
   renderChips();reload();setInterval(poll,20000);

@@ -1,6 +1,7 @@
 """One-page technical view: resampling, pivots from the last completed session, candlestick patterns, factors, route."""
 from datetime import UTC, datetime
 
+from deltadesk.markets.council import SyntheticBars
 from deltadesk.markets.service import MarketsService
 from deltadesk.markets.ta_view import TFS, factors, levels, patterns, resample, view
 from tests.test_server import _client
@@ -64,3 +65,8 @@ def test_route_and_page():
         page = c.get("/technical").text
         assert '/static/js/technical.js' in page and 'id="factors"' in page
         assert "location.href='/technical?s='" in c.get("/analysis").text   # the Technical tab opens this page
+
+
+def test_synthetic_minutes_reach_the_previous_day():
+    bars = SyntheticBars().bars_for("RELIANCE", "5d", "1m")   # else no pivots later in the day
+    assert bars[-1].ts - bars[0].ts > 86400

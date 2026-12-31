@@ -17,7 +17,7 @@ new shared thing, add it to `design.css` and use it from every page.
 | `/` | `web/pages/home.html` | Home (the AI radar and ranking; never call it "radar" in the nav) |
 | `/watchlist` | `web/pages/watchlist.html` | Watchlist |
 | `/heatmap` | `web/pages/heatmap.html` | Heatmap |
-| `/news` | `web/pages/news.html` | News (live wire, impact calls, assistant) |
+| `/news` | `web/pages/news.html` | News: a full-width log, one line per story (time, source code, impact, headline, stock codes); a story opens under its own line, no side panel |
 | `/analysis` | `web/pages/analysis.html` | (analysis for any symbol: `/analysis#SYMBOL/3m/<tab>`; every stock, index, FX and commodity click lands here; two tabs, Fundamental (stock-analysis layout: Overview / Financials / Statistics / Dividends / History / Profile sub-tabs; statement tables with fiscal years as columns newest first, Annual / Quarterly / TTM, bold totals, muted italic growth rows, a chart icon per row) and Technical (investing-style: chart, summary per timeframe, indicators, moving averages, pivots); no third-party widget; `/chart` redirects) |
 | `/research` | `web/pages/research.html` | Research (research teams: one question, composer, example cards → team card with round stepper, five decision numbers, agent table, one closed fold per agent) |
 | `/sniper` | `web/pages/sniper.html` | Sniper: the trading terminal on the site theme like every other page (no page-scoped colours; the chart reads theme tokens); pipeline canvas on top (palette of monitor agents → `.node.mon` → `.node.gate` → `.node.ord`, SVG edges coloured by vote), then a live candle chart (overlays opt-in) and the Blotter: one dense table of timestamped BUY / SELL calls and fills, newest first |

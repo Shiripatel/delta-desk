@@ -1,5 +1,9 @@
 # Delta Desk handoff
 
+## 31 December 2026 (latest): News as a log
+
+`/news` is now a full-width log: one line per story (IST time, source code, impact, headline, stock codes), grouped by day, newest first. Clicking a line opens the story under it; click again or press Escape to close, and the up and down arrows move between lines. The side panel is gone. New stories arrive every 20 s and do not move the line being read. On the phone the headline wraps under the time. Impact is still the word-list model (`lexicon v0`) and can be wrong: "stock crashes 23%" with "buyback" in the headline was marked good.
+
 ## 31 December 2026 (later): Technical page, F&O list, type and spacing scale
 
 * **`/technical?s=SYMBOL&tf=1h`**: a new page with the F&O stock list on the left and the technical view on the right. The view has a header (price, change and timeframe tabs 1m 3m 5m 10m 15m 30m 1h day), Factors (Trend, Momentum, Volatility and Volume dropdowns, three readings each with a note), Support and resistance (classic pivots S3..R3 from the last completed session, or weekly pivots on the day timeframe, with a price marker), and Chart & patterns (candles with numbered markers and a pattern list where the eye button jumps to the bar). Intraday views reload every 60 s. The API is `GET /markets/ta/{symbol}?tf=` and the code is `deltadesk/markets/ta_view.py`. The Analysis page's Technical tab now redirects here, and **Technical** is in the top menu on every page (and under More on the phone), between Screener and Sniper.

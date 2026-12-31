@@ -73,7 +73,7 @@ class SyntheticBars:
     name = "synthetic"
 
     def bars_for(self, symbol: str, rng_: str, itv: str) -> list[Bar]:
-        n = 600 if itv == "1m" else {"1d": 75, "5d": 125, "1mo": 150, "3mo": 65, "6mo": 125, "1y": 250}.get(rng_, 160)
+        n = 1500 if itv == "1m" else {"1d": 75, "5d": 125, "1mo": 150, "3mo": 65, "6mo": 125, "1y": 250}.get(rng_, 160)
         return self._gen(symbol, f"{rng_}:{itv}", STEP.get(itv, 86400), n)
 
     def bars(self, symbol: str, horizon: str) -> list[Bar]:
