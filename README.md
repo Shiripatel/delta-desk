@@ -8,6 +8,8 @@ Status: private beta, paper trading only. Source is published to read and follow
 
 `docs/STATUS.md` is the hand-off: what exists, what is real, what is next. Read it first.
 
+For engineering work, use the [15-area documentation index](docs/DOCUMENTATION.md) and [shared coding assistant instructions](AGENTS.md).
+
 ## Layout
 
 ```
