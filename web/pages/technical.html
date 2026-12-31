@@ -19,25 +19,18 @@
   <div class="status"><span class="clock num" id="clock">—</span></div>
 </div></header>
 
-<main class="wrap">
+<main class="wrap panes">
 <div class="ticker" id="ticker"><span class="src">loading indices…</span></div>
 
-<div class="intro">
-  <h1>Technical analysis</h1>
-  <form id="pick" class="ta-pick"><input id="sym" list="symbols" maxlength="30" autocomplete="off" aria-label="Symbol" placeholder="Symbol"><button class="btn">Open</button></form>
-</div>
-<datalist id="symbols"></datalist>
-
 <div class="ta-layout">
-<aside class="surface fo" aria-label="F&amp;O stocks">
-  <div class="fo-head"><h2>F&amp;O stocks <span class="ta-meta num" id="foCount"></span></h2>
-    <input id="foFilter" type="search" placeholder="Filter" aria-label="Filter F&amp;O stocks" autocomplete="off"></div>
-  <ul class="fo-list" id="foList"></ul>
+<aside class="fo" aria-label="F&amp;O stocks">
+  <div class="fo-head"><input id="foFilter" type="search" maxlength="30" placeholder="Search F&amp;O stocks" aria-label="Search F&amp;O stocks. Enter opens the first match, or any other symbol" autocomplete="off"></div>
+  <div class="fo-list" id="foList"></div>
   <p class="fo-foot" id="foMeta"></p>
 </aside>
-<section class="surface ta" aria-live="polite">
+<section class="ta" aria-live="polite">
   <div class="ta-top">
-    <div class="ta-id"><b id="name">—</b><span class="num" id="ltp"></span><span class="num" id="chg"></span></div>
+    <div class="ta-id"><h1 id="name">—</h1><span class="num" id="ltp"></span><span class="num" id="chg"></span><span class="num" id="lot"></span></div>
     <div class="ta-tfs" id="tfs" role="group" aria-label="Timeframe"></div>
   </div>
 

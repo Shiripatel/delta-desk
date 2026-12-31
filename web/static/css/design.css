@@ -6,23 +6,24 @@
 
 /* One scale for the whole site (Hallmark rules 24b, 39b, 75, F19). Pages use these tokens, never their own sizes.
    Type: seven steps. 12 is the floor for any text (labels, meta, table heads), 13 tables and secondary text, 14 body,
-   16 card titles, 18 section titles, 24 big numbers, 30 page titles. Weights: 400, 500, 600 only.
-   Space: a 4px scale. Controls: 36px tall. Tables: 13px cells, 10 by 16 padding, 12px heads. */
+   14 card titles, 18 page titles, 24 big numbers. Weights: 400, 500, 600 only.
+   Space: a 4px scale. Controls: 32px tall (40 on a phone). Tables: 13px cells, 6 by 12 padding, 12px heads. */
 :root{
   --fs-1:12px; --fs-2:13px; --fs-3:14px; --fs-4:16px; --fs-5:18px; --fs-6:24px; --fs-7:30px;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px;
-  --control-h:36px;
-  --cell-y:10px; --cell-x:16px;
+  --control-h:32px;
+  --cell-y:6px; --cell-x:12px;
 }
 /* Dashboard spacing scales down independently of data and chart sizes. */
 :root{
-  --gutter:clamp(14px,2.6vw,38px);
-  --space:clamp(16px,1.8vw,26px);
-  --section-gap:clamp(24px,3vw,44px);
-  --radius:12px;
+  --gutter:clamp(12px,1.2vw,16px);
+  --space:clamp(12px,1.2vw,16px);
+  --section-gap:12px;
+  --ticker-h:36px;
+  --radius:8px;
   --control-radius:8px;
-  --title:600 var(--fs-7)/1.2 var(--sans);
-  --section-title:600 var(--fs-5)/1.3 var(--sans);
+  --title:600 var(--fs-5)/1.3 var(--sans);
+  --section-title:600 var(--fs-3)/1.4 var(--sans);
   --toolbar-height:var(--control-h);
   --focus:#1765bb;
   --field-edge:#727D8C;
@@ -267,15 +268,16 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:16px;padding:20px 2
 }
 
 /* Active dashboards share a continuous quote strip and inset work area. */
-.dashboard{--header-h:64px;min-height:100dvh;display:flex;flex-direction:column}
+.dashboard{--header-h:52px;min-height:100dvh;display:flex;flex-direction:column}
 .dashboard > header,.dashboard > main,.dashboard > footer{width:100%;flex:none}
 .dashboard > footer{margin-top:auto}
 .dashboard footer .wrap.legal{padding-inline:var(--gutter);font-size:var(--fs-1)}
 .dashboard footer .l3 a:first-child{margin-left:0}
-.dashboard main h1{font:var(--title);letter-spacing:-.03em;color:var(--ink)}
-.dashboard .intro{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:var(--section-gap) 0}
+.dashboard main h1{font:var(--title);letter-spacing:-.01em;color:var(--ink)}
+.dashboard .intro{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:var(--section-gap) 0;min-height:56px}
+.dashboard .intro > div{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .dashboard .intro h1{margin:0}
-.dashboard .intro p{margin:8px 0 0;color:var(--ink-2);font-size:var(--fs-3);line-height:1.55}
+.dashboard .intro p{margin:0;color:var(--ink-3);font-size:var(--fs-1);line-height:1.5}
 .dashboard .surface,.dashboard .card,.dashboard .panel{border:1px solid var(--line);background:var(--card);border-radius:var(--radius);min-width:0}
 .dashboard .surface h2,.dashboard .sec-head h2,.dashboard .panel > .phd{font:var(--section-title)}
 .dashboard .btn,.dashboard .pills button,.dashboard .toc a{border-radius:var(--control-radius);font-size:var(--fs-2);min-height:var(--control-h)}
@@ -303,9 +305,9 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:16px;padding:20px 2
 .dashboard :is(th,td) button{min-height:32px}
 .dashboard :is(.surface,.panel,.card,.tbl-wrap) th{text-transform:none;letter-spacing:0}
 @media(max-width:760px){
-  .dashboard{--title:600 24px/1.2 var(--sans);--section-title:600 16px/1.3 var(--sans)}
+  .dashboard{--control-h:40px;--cell-y:10px}
   .dashboard main input:not([type=range]),.dashboard .pal-box input{font-size:var(--fs-4)}
-  .dashboard .intro{gap:16px}
+  .dashboard .intro{gap:8px}
   .dashboard .pal-list button{gap:8px;padding-inline:12px}
 }
 @media(max-width:360px){
@@ -322,15 +324,15 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:16px;padding:20px 2
     --ink-3:#586374;--good:#06733e;--bad:#bd303c;--warn:#905800;--accent-deep:#aa3268;
   }
 }
-.dashboard .wrap{max-width:1440px;border-inline:0}
+.dashboard .wrap{max-width:none;border-inline:0}
 .dashboard main.wrap{padding:0 var(--gutter) var(--section-gap)}
-.dashboard .ticker{margin-inline:calc(-1 * var(--gutter));background:var(--card)}
-.dashboard .ticker a{padding:12px 20px;gap:12px}
+.dashboard .ticker{margin-inline:calc(-1 * var(--gutter));background:var(--card);height:var(--ticker-h)}
+.dashboard .ticker a{padding:0 16px;gap:8px;align-items:center;font-size:var(--fs-1)}
 .dashboard .ticker .n{letter-spacing:0;text-transform:none;font-size:var(--fs-1)}
-.dashboard .ticker .src{padding-block:12px}
+.dashboard .ticker .src{padding-block:0}
 .dashboard main{font-variant-numeric:tabular-nums}
-.dashboard .sec-head{padding:18px var(--space);gap:8px}
-.dashboard .pills button{padding:8px 16px}
+.dashboard .sec-head{padding:8px var(--space);gap:8px}
+.dashboard .pills button{padding:4px 12px}
 .dashboard .pills button:focus-visible{outline-offset:2px}
 .dashboard .tbl-wrap{margin:var(--space) 0}
 .dashboard .card > .tbl-wrap,.dashboard .tbl-wrap.flush{margin:0}
@@ -347,7 +349,7 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:16px;padding:20px 2
 .dashboard .logo.has .mono{visibility:hidden}
 .dashboard .brand b{font-size:var(--fs-5)}
 .dashboard .brand > span:first-child{color:var(--accent);font-size:var(--fs-6)}
-.dashboard .nav a{font-size:var(--fs-3);padding-block:12px}
+.dashboard .nav a{font-size:var(--fs-2);padding-block:12px}
 .dashboard .nav a[aria-current]::after{bottom:0}
 @media(min-width:1001px){
   .dashboard .top .wrap{grid-template-columns:auto 1fr auto;padding-inline:var(--gutter);gap:clamp(20px,3vw,48px)}
@@ -362,7 +364,7 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:16px;padding:20px 2
 }
 @media(max-width:760px){
   .dashboard{--header-h:54px}
-  .dashboard .ticker a{padding:12px 16px}
+  .dashboard .ticker a{padding:0 12px}
   .dashboard .pills button{padding:8px 12px}
   .dashboard .sec-head{align-items:start;flex-direction:column}
 }

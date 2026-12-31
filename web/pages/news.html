@@ -13,10 +13,10 @@
 <style>
 /* the wire: one line per story, newest first; a story opens under its own line */
 main > section{border:0}
-.dashboard .intro{padding:var(--sp-4) 0 var(--sp-3);gap:var(--sp-2) var(--sp-3);justify-content:flex-start}
-.dashboard .intro h1{font-size:var(--fs-6);margin-right:var(--sp-2)}
+.dashboard .intro{gap:var(--sp-2) var(--sp-3);justify-content:flex-start}
+.dashboard .intro h1{margin-right:var(--sp-2)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
-.seg button{height:34px;padding:0 var(--sp-3);border-right:1px solid var(--line);font-size:var(--fs-1);white-space:nowrap}
+.seg button{height:calc(var(--control-h) - 2px);padding:0 var(--sp-3);border-right:1px solid var(--line);font-size:var(--fs-1);white-space:nowrap}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .search{position:relative;flex:0 1 200px;min-width:140px}
@@ -28,7 +28,7 @@ main > section{border:0}
 .chip{display:inline-flex;align-items:center;gap:var(--sp-2);padding:3px 8px;border:1px solid var(--line-2);border-radius:3px;font-size:var(--fs-1)}
 .chip button{color:var(--ink-3);padding:0}.chip button:hover{color:var(--bad)}
 .live{display:inline-flex;align-items:center;gap:var(--sp-2);margin-left:auto;font-size:var(--fs-1);color:var(--ink-3)}
-#flow{background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);overflow:auto;height:max(360px,calc(100dvh - 200px))}
+#flow{background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);overflow:auto;height:max(360px,calc(100dvh - var(--sticky-top,52px) - var(--ticker-h) - 72px))}
 .day{position:sticky;top:0;z-index:1;padding:var(--sp-1) var(--sp-4);background:var(--thead);border-bottom:1px solid var(--line-2);font:500 var(--fs-1)/20px var(--sans);color:var(--ink-2)}
 .item{display:grid;grid-template-columns:40px 40px 36px minmax(0,1fr) auto;gap:var(--sp-3);align-items:baseline;padding:3px var(--sp-4);border-bottom:1px solid var(--line);font-size:var(--fs-2);line-height:22px;cursor:pointer}
 .item:hover,.item.on{background:var(--fill)}

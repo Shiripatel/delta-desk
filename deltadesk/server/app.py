@@ -522,6 +522,10 @@ def create_app(pipeline: Pipeline, cycles: int | None = None, markets: MarketsSe
     async def m_fo():
         return JSONResponse(await asyncio.to_thread(markets.fo_list))
 
+    @app.get("/markets/fo/quotes")
+    async def m_fo_quotes(symbols: str = ""):
+        return JSONResponse(await asyncio.to_thread(markets.fo_quotes, symbols.split(",")))
+
     @app.post("/markets/fo/review", dependencies=OWNER)
     async def m_fo_review():
         return JSONResponse(await asyncio.to_thread(markets.fo.review, True))

@@ -19,6 +19,25 @@ from pathlib import Path
 REVIEW_DAYS = 15
 KEEP_CHANGES = 24
 SEED = Path(__file__).with_name("fo_seed.json")
+# sectors for F&O stocks outside the index universe; a stock in neither shows under Other
+SECTORS = {s: k for k, v in {
+    "Financials": """360ONE ABCAPITAL ANANDRATHI ANGELONE BANDHANBNK BANKINDIA BSE CAMS CDSL CUB GROWW ICICILIFE INDIANB KARURVYSYA KFINTECH
+        LTF MAHABANK MANAPPURAM MCX MFSL MOTILALOFS NAM-INDIA PAYTM PNBHOUSING POLICYBZR RBLBANK UJJIVANSFB UNIONBANK
+        YESBANK""",
+    "Industrials": """APARINDS BDL COCHINSHIP DATAPATTNS DELHIVERY ENRIN GMRAIRPORT GVT&D HBLENGINE KAYNES KEI MAZDOCK NBCC POWERINDIA
+        PREMIERENE RVNL SUZLON SYRMA TDPOWERSYS WAAREEENER""",
+    "Auto": """ATHERENERG FORCEMOT HYUNDAI SONACOMS TIINDIA TMPV UNOMINDA""",
+    "Pharma": """ACUTAAS ALKEM BIOCON GLENMARK LAURUSLABS MANKIND WOCKPHARMA""",
+    "Healthcare": """FORTIS""",
+    "Consumer": """AMBER BLUESTARCO CROMPTON ETERNAL KALYANKJIL LENSKART NYKAA PAGEIND PGEL SWIGGY VMM""",
+    "FMCG": """CUPID GODFRYPHLP PATANJALI RADICO""",
+    "Materials": """APLAPOLLO COROMANDEL HINDZINC LLOYDSME NATIONALUM NAVINFLUOR NMDC SAIL SOLARINDS SUPREMEIND""",
+    "Energy": """OIL PETRONET""",
+    "Utilities": """ADANIENSOL NHPC""",
+    "Telecom": """IDEA INDUSTOWER""",
+    "Realty": """LODHA PHOENIXLTD PRESTIGE""",
+    "IT": """KPITTECH LTM OFSS SAGILITY TATAELXSI""",
+}.items() for s in v.split()}
 
 
 def from_master(rows: list[dict]) -> list[dict]:
@@ -93,7 +112,7 @@ class FoList:
 
     def view(self, sector: Callable[[str], str] | None = None) -> dict:
         at = float(self.data.get("reviewed_at") or 0)
-        rows = [{**s, "sector": sector(s["symbol"]) if sector else ""} for s in self.data["stocks"]]
+        rows = [{**s, "sector": (sector(s["symbol"]) if sector else "") or SECTORS.get(s["symbol"], "")} for s in self.data["stocks"]]
         return {"count": len(rows), "source": self.data.get("source", ""), "reviewed_at": at, "reviewed": _day(at) if at else None,
                 "next_review": _day(at + REVIEW_DAYS * 86400) if at else None, "review_days": REVIEW_DAYS,
                 "changes": self.data.get("changes", [])[:6], "stocks": rows}

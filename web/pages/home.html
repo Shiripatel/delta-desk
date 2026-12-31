@@ -18,13 +18,15 @@
 /* ---- hero ---- */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space);align-items:center;padding:var(--section-gap) 0;border:0}
 .hero > div{min-width:0}
-h1{margin:0 0 8px;font:600 var(--fs-7)/1.15 var(--sans);letter-spacing:-.02em;text-wrap:balance}
+.dashboard main .hero h1{margin:0}
+h1{margin:0;font:600 var(--fs-5)/1.3 var(--sans);letter-spacing:-.02em;text-wrap:balance}
 h1 em{font-style:normal}
-.sentiment{font-size:var(--fs-3);font-weight:600}
+.hero > div{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+.sentiment{font-size:var(--fs-2);font-weight:500}
 #radar,#ranking,#track{background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
 #ranking,#track{margin-top:var(--section-gap)}
 #ranking .tbl-wrap,#track .tbl-wrap{margin:0;border:0;border-radius:0}
-#tabs button{padding-block:16px}
+#tabs button{padding-block:10px}
 #tabs button[aria-pressed=true]{font-weight:600}
 #tabs .meta{align-self:center;white-space:normal}
 #rdBox{padding:var(--space)}
@@ -32,25 +34,23 @@ h1 em{font-style:normal}
 #rdPlay{min-height:34px}
 #aiHead small{font-size:var(--fs-1)}
 @media(max-width:360px){#rdMode{display:grid;width:100%}#rdMode button{border:0}}
-.rd-ctl{padding:0 var(--space) 16px}
+.rd-ctl{padding:0 var(--space) 8px}
 @media(max-width:600px){
-  h1{font-size:var(--fs-6)}
   #tabs button{padding:12px 8px;font-size:var(--fs-1);border:0}
   #rdBox{padding:12px 2px}
   #rdMode button{padding:8px 8px}
-  .hero .zones div{padding:0;display:grid;gap:8px}
-  .hero .zones b{font-size:var(--fs-6)}
+  .hero .zones div{padding:0}
   .hero .zones span{font-size:var(--fs-2)}
   .hero .zones small{font-size:var(--fs-1)}
 }
-.hero p{max-width:60ch;margin:8px 0;font-size:var(--fs-3);color:var(--ink-2)}
-.zones{display:flex;gap:20px;margin-top:16px}
-.zones div{display:flex;align-items:center;gap:12px;padding:0 16px 0 0;min-width:0}
-.zones b{font:600 var(--fs-7)/1 var(--sans);letter-spacing:-.02em}
-.zones span{font-size:var(--fs-2);line-height:1.2;color:var(--ink-2)}
-.zones small{display:block;font-size:var(--fs-1);color:var(--ink-3);margin-top:4px}
+.hero p{max-width:60ch;margin:0;font-size:var(--fs-1);color:var(--ink-2)}
+.zones{display:flex;gap:16px}
+.zones div{display:flex;align-items:center;gap:6px;padding:0;min-width:0}
+.zones b{font:600 var(--fs-5)/1 var(--sans);letter-spacing:-.02em}
+.zones span{font-size:var(--fs-1);line-height:1.2;color:var(--ink-2)}
+.zones small{display:none;font-size:var(--fs-1);color:var(--ink-3);margin-top:4px}
 .zones .g b{color:var(--good)}.zones .a b{color:var(--warn)}.zones .r b{color:var(--bad)}
-.asof{margin-top:16px;font-size:var(--fs-1);color:var(--ink-3)}
+.asof{font-size:var(--fs-1);color:var(--ink-3)}
 /* ---- radar block ---- */
 .rd-ctl .seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
 .rd-ctl .seg button{border:0;border-right:1px solid var(--line);border-radius:0;padding:8px 12px}
@@ -61,21 +61,21 @@ h1 em{font-style:normal}
 .rgrid .left{border-right:1px solid var(--line)}
 .radar svg{max-width:640px}
 .side{padding:var(--space)}
-.side h3{margin:0 0 16px;font:600 var(--fs-4)/1.3 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink)}
-.pick{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:var(--fs-1)}
+.side h3{margin:0 0 4px;font:600 var(--fs-3)/1.4 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink)}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;border-bottom:1px solid var(--line);font-size:var(--fs-1)}
 .pick b{font-weight:500}.pick em{font-style:normal;color:var(--ink-3);font-size:var(--fs-1);margin-left:4px}
 .side table{width:100%;border-collapse:collapse;font-size:var(--fs-1);margin-top:4px}
 .side th{font-weight:400;text-align:left;color:var(--ink-3);font-size:var(--fs-1);letter-spacing:0;text-transform:none;padding:8px 0;border-bottom:1px solid var(--line)}
 .side td{padding:8px 0;border-bottom:1px solid var(--line)}
 .side td.num,.side th.num{text-align:right}
-.side .block{margin-top:32px}
+.side .block{margin-top:16px}
 .more{display:block;width:100%;padding:12px;text-align:center;font-size:var(--fs-1);color:var(--ink-2);border-top:1px solid var(--line)}
 .more:hover{color:var(--ink);background:var(--fill)}
 .rd-ctl{flex-wrap:wrap}
 .radar svg{width:100%;height:auto}
 @media (max-width:1000px){
   .hero,.rgrid{grid-template-columns:minmax(0,1fr)}.rgrid .left{border-right:0;border-bottom:1px solid var(--line)}.zones{flex-wrap:wrap}
-  .zones div{min-width:0;flex:1 1 0;padding:8px 12px}
+  .zones div{min-width:0}
   #tabs{flex-wrap:wrap}#tabs .meta{width:100%;padding:8px 12px 8px}
 }
 </style>
@@ -101,9 +101,9 @@ h1 em{font-style:normal}
   <div>
     <div class="sentiment">Market sentiment for <span id="zoneIdx">NIFTY 50</span> today</div>
     <div class="zones">
-      <div class="g"><b class="num" id="zBuy">—</b><span>buy zone<small>score 7–10</small></span></div>
-      <div class="a"><b class="num" id="zHold">—</b><span>hold · no trade<small>score 4–6</small></span></div>
-      <div class="r"><b class="num" id="zSell">—</b><span>sell zone<small>score 1–3</small></span></div>
+      <div class="g" title="Score 7–10"><b class="num" id="zBuy">—</b><span>buy zone<small>score 7–10</small></span></div>
+      <div class="a" title="Score 4–6"><b class="num" id="zHold">—</b><span>hold · no trade<small>score 4–6</small></span></div>
+      <div class="r" title="Score 1–3"><b class="num" id="zSell">—</b><span>sell zone<small>score 1–3</small></span></div>
     </div>
     <div class="asof" id="asof">—</div>
   </div>
