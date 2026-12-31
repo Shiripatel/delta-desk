@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<title>Delta Desk · Technical</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500;600&family=JetBrains+Mono:wght@300;400;500&display=swap">
+<script>try{var t=localStorage.getItem('dd.theme');if(t==='dark')t='ink';if(t==='paper'||t==='midnight')t='mist';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/static/css/design.css">
+<link rel="stylesheet" href="/static/css/markets.css">
+</head>
+<body class="dashboard">
+<header class="top"><div class="wrap">
+  <div class="brand"><span aria-hidden="true">✢</span><b>Delta Desk</b><span class="tag">Technical</span></div>
+  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/quant">Quant</a><a href="/screener">Screener</a><a href="/technical" aria-current="page">Technical</a><a href="/sniper">Sniper</a></nav>
+  <div class="status"><span class="clock num" id="clock">—</span></div>
+</div></header>
+
+<main class="wrap">
+<div class="ticker" id="ticker"><span class="src">loading indices…</span></div>
+
+<div class="intro">
+  <h1>Technical analysis</h1>
+  <form id="pick" class="ta-pick"><input id="sym" list="symbols" maxlength="30" autocomplete="off" aria-label="Symbol" placeholder="Symbol"><button class="btn">Open</button></form>
+</div>
+<datalist id="symbols"></datalist>
+
+<div class="ta-layout">
+<aside class="surface fo" aria-label="F&amp;O stocks">
+  <div class="fo-head"><h2>F&amp;O stocks <span class="ta-meta num" id="foCount"></span></h2>
+    <input id="foFilter" type="search" placeholder="Filter" aria-label="Filter F&amp;O stocks" autocomplete="off"></div>
+  <ul class="fo-list" id="foList"></ul>
+  <p class="fo-foot" id="foMeta"></p>
+</aside>
+<section class="surface ta" aria-live="polite">
+  <div class="ta-top">
+    <div class="ta-id"><b id="name">—</b><span class="num" id="ltp"></span><span class="num" id="chg"></span></div>
+    <div class="ta-tfs" id="tfs" role="group" aria-label="Timeframe"></div>
+  </div>
+
+  <div class="ta-sec">
+    <h2>Factors</h2>
+    <div class="ta-factors" id="factors"></div>
+  </div>
+
+  <div class="ta-sec">
+    <h2>Support and resistance <span class="ta-meta" id="srMeta"></span></h2>
+    <div class="ta-sr" id="sr"></div>
+  </div>
+
+  <div class="ta-sec">
+    <h2>Chart &amp; patterns <span class="ta-meta" id="meta"></span></h2>
+    <div class="ta-chart">
+      <div class="ta-plot"><div class="ta-ohlc num" id="ohlc"></div><div id="chart"></div></div>
+      <ol class="ta-pats" id="pats"></ol>
+    </div>
+  </div>
+  <p class="help ta-note" id="note">Rules model v0 on the bars shown. Not investment advice.</p>
+</section>
+</div>
+</main>
+<footer><div class="wrap"></div></footer>
+<script src="/static/js/common.js"></script>
+<script src="/static/js/ui.js"></script>
+<script src="/static/js/nav.js"></script>
+<script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/static/js/technical.js"></script>
+</body>
+</html>

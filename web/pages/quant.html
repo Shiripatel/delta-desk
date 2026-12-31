@@ -15,7 +15,7 @@
 <body class="dashboard">
 <header class="top"><div class="wrap">
   <div class="brand"><span aria-hidden="true">✢</span><b>Delta Desk</b><span class="tag">Quant</span></div>
-  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/quant" aria-current="page">Quant</a><a href="/screener">Screener</a><a href="/sniper">Sniper</a></nav>
+  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/quant" aria-current="page">Quant</a><a href="/screener">Screener</a><a href="/technical">Technical</a><a href="/sniper">Sniper</a></nav>
   <div class="status"><span class="clock num" id="clock">—</span></div>
 </div></header>
 
@@ -23,11 +23,17 @@
 <div class="ticker" id="ticker"><span class="src">loading indices…</span></div>
 
 <div class="intro"><div><h1>Quant</h1><p>Compare a moving average strategy with buying and holding the same stock.</p></div><a class="btn" href="/screener">Find stocks</a></div>
+<div class="quant-tabs" role="group" aria-label="Quant tools">
+  <button id="testTab" aria-pressed="true" aria-controls="testing">Backtest</button>
+  <button id="researchTab" aria-pressed="false" aria-controls="research">Research</button>
+  <a href="/quant/compare" id="compareLink">Compare reports</a>
+</div>
+<datalist id="symbols"></datalist>
+<div id="testing">
 <div class="lab">
   <form id="strategy" class="surface">
     <h2>Strategy settings</h2>
     <label>Stock symbol<input id="symbol" list="symbols" required maxlength="30" autocomplete="off" value="RELIANCE"></label>
-    <datalist id="symbols"></datalist>
     <label>History<select id="period"><option value="3m">3 months</option><option value="6m">6 months</option><option value="1y" selected>1 year</option></select></label>
     <div class="pair"><label>Fast SMA<input id="fast" type="number" min="2" max="199" required value="10"></label><label>Slow SMA<input id="slow" type="number" min="3" max="200" required value="30"></label></div>
     <label>Cost per side (basis points)<input id="cost" type="number" min="0" max="500" step="0.1" required value="0"></label>
@@ -50,6 +56,23 @@
   <div class="bar"><h2>Simulated trades</h2><span id="count"></span></div>
   <div class="tbl-wrap flush"><table><thead><tr><th>Entry date</th><th class="num">Entry price</th><th>Exit date</th><th class="num">Exit or last price</th><th class="num">Net return</th></tr></thead><tbody id="trades"></tbody></table></div>
 </section>
+</div>
+<div class="lab" id="research" hidden>
+  <form id="review" class="surface results">
+    <label>Team<select id="team"><option value="research_desk">Research desk</option><option value="investment_committee">Investment committee</option></select></label>
+    <label>Stock symbol<input id="stock" list="symbols" required maxlength="30" autocomplete="off"></label>
+    <button class="btn primary">Run research</button>
+    <div class="help" id="engine"></div>
+    <label>Recent reports<select id="recent"><option value="">Choose a report</option></select></label>
+  </form>
+  <section class="surface results" id="committee">
+    <div class="bar"><h2 id="heading">Research plan</h2><button class="btn" id="download" hidden>Download Markdown</button></div>
+    <p class="help" id="progress" role="status"></p>
+    <div id="decision"></div>
+    <div id="reviews"></div>
+    <p class="help">For research only. This review never places orders. Reports for the same stock may be reused for 10 minutes.</p>
+  </section>
+</div>
 </main>
 <footer><div class="wrap"></div></footer>
 <script src="/static/js/common.js"></script>

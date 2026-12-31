@@ -1,5 +1,19 @@
 # Delta Desk handoff
 
+## 31 December 2026 (later): Technical page, F&O list, type and spacing scale
+
+* **`/technical?s=SYMBOL&tf=1h`**: a new page with the F&O stock list on the left and the technical view on the right. The view has a header (price, change and timeframe tabs 1m 3m 5m 10m 15m 30m 1h day), Factors (Trend, Momentum, Volatility and Volume dropdowns, three readings each with a note), Support and resistance (classic pivots S3..R3 from the last completed session, or weekly pivots on the day timeframe, with a price marker), and Chart & patterns (candles with numbered markers and a pattern list where the eye button jumps to the bar). Intraday views reload every 60 s. The API is `GET /markets/ta/{symbol}?tf=` and the code is `deltadesk/markets/ta_view.py`. The Analysis page's Technical tab now redirects here, and **Technical** is in the top menu on every page (and under More on the phone), between Screener and Sniper.
+* **F&O list**: `deltadesk/markets/fo_list.py`. The list is taken from the Upstox public instrument master: stock futures whose underlying is an equity, with their lot sizes. Today it has 224 stocks. A bundled snapshot (`fo_seed.json`) is the fallback. The warm loop reviews the list every 15 days. A review records added and removed stocks, and keeps the old list if the download fails or returns fewer than 50 stocks. `GET /markets/fo`; the owner can force a review with `POST /markets/fo/review?force=true`.
+* **Design scale** (from the saved Hallmark audit rules; the Hallmark tool itself was not available in this session): `design.css` now defines tokens. Type: `--fs-1..7` = 12 13 14 16 18 24 30 px. Spacing: `--sp-1..10`, a 4 px grid. Also `--control-h` 36 px and the table cell padding `--cell-y` / `--cell-x`. Every stylesheet and page `<style>` was normalised to these values: 23 font sizes became 7, padding, margin and gap snap to 4 px, and per-page table font and padding overrides were removed. Weights are 400, 500 and 600, and there are no small uppercase labels.
+* Tests: `tests/test_ta_view.py` (5). Full suite 64 passed.
+* Next: tests for an F&O review diff, a Hallmark run once the tool is installed, and pattern hit-rate stats per symbol.
+
+## 31 December 2026
+
+On `feature/quant-research`, open `/quant?view=research` and run both teams on the same stock. In **Compare reports**, each team has its own expandable reviews. Reports from the same team align by reviewer. Opening a report restores the team that produced it.
+
+New reports use the final decision after risk checks for the lead or portfolio manager’s text. The Markdown download includes the decision and the Research desk’s tool results. Previously saved reports keep their original text. Browser checks used synthetic data and rules mode. Automated tests used scripted model responses to exercise risk overrides.
+
 ## 30 December 2026
 
 The current navigation is Home, Heatmap, News, Quant, Screener and Sniper. Quant replaces Research and uses daily bars for a moving average backtest. Screener links filtered stocks to Quant and Analysis. The Research API remains available. Watchlist is still accessible at `/watchlist`.
@@ -7,6 +21,16 @@ The current navigation is Home, Heatmap, News, Quant, Screener and Sniper. Quant
 Sniper shows the chart alongside the decision and risk panels. Trade activity shows executions, open positions and closed quantities for the current paper session. Restarting the server starts a fresh paper session. No Kite account is connected.
 
 All ten pages use the shared dashboard styles in `web/static/css/design.css`. Quant and Screener also use `web/static/css/markets.css`. Browser checks used synthetic data. Live broker execution was outside the scope of this update.
+
+### Research desk preset (TradingAgents 1.0 shape)
+
+TauricResearch/TradingAgents was rewritten in Nov 2026 (v1.0, TypeScript, Apache-2.0). The old bull/bear, trader and risk-debate graph is gone. The new version has a main agent that plans the research and four specialists that work in parallel (equity research, macro strategy, quant research, risk analysis), with sources and a saved rating. Quant → Research now offers that shape as a second team, **Research desk**, which is the page default. The Investment committee is still available.
+
+* `deltadesk/markets/research.py`, preset `research_desk`: Lead · plan (one question per specialist) → Equity, Macro, Quant and Risk in parallel → Lead · rating. Each specialist scores −2..+2. The desk score is equity + macro + quant (−6..+6). The rating is on five points: buy ≥ +3, overweight +1..+2, hold 0, underweight −1..−2, sell ≤ −3. Rules cap the rating at hold when risk analysis opposes. Buy gets the full size cap, overweight half. Stop, target and size cap use the same volatility rules as the committee. The decision carries `sources`: every tool call, its agent and its one-line result.
+* New tools: `macro_regime` (NIFTY 50 against its 200-day average, 3-month return, India VIX, the stock's 3-month return against the index and its sector peers) and `factor_stats` (beta and correlation to NIFTY 50, 12-1 momentum, 20-day z-score).
+* Both modes work as before. With a tool-calling model, each agent picks its tools and returns its score, stance or rating in a json block, and the rules still apply. Without one, everything is rules v0. The desk has not been run against a real model yet. No key is set here.
+* Page: a Team select above the symbol. The plan placeholder is built from `/research/presets`, where each agent now has an `ask` question. A desk run shows Rating, Desk score, Confidence and Size cap, and a closed Sources fold under the agents. Recent reports and Compare show the rating. Tests: `test_research_desk_run` and `test_research_desk_model_rating_capped_by_risk`.
+* Like every "AI" label here, the rating has no track record. It needs the walk-forward scoring (next-up item 1) before it can be called anything more than rules v0.
 
 ## Continue on another PC
 

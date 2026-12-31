@@ -34,7 +34,7 @@ def test_pages_and_assets():
     with _client() as c:
         home = c.get("/").text
         assert "LLM agents" in home and 'id="rdSvg"' in home and 'id="aiBody"' in home and "/static/js/ai.js" in home
-        for path, marker in (("/news", 'id="flow"'), ("/analysis", "lightweight-charts"), ("/static/vendor/lightweight-charts.standalone.production.js", "createChart")):  # noqa: E501
+        for path, marker in (("/news", 'id="flow"'), ("/technical", "lightweight-charts"), ("/static/vendor/lightweight-charts.standalone.production.js", "createChart")):  # noqa: E501
             assert marker in c.get(path).text, path
         assert 'href="/news">News</a>' in home and 'href="/sniper">Sniper</a>' in home
         dom = c.get("/markets/domains").json()
@@ -52,7 +52,7 @@ def test_pages_and_assets():
         lim = c.get("/limits").json()
         assert lim["margin_cap"] > 0 and "max_open_structures" in lim
         an = c.get("/analysis").text
-        assert "TradingView" not in an and "addAreaSeries" in an and "/static/js/common.js" in an and 'id="pane-fundamental"' in an and 'id="pivBody"' in an  # noqa: E501
+        assert "TradingView" not in an and "/static/js/common.js" in an and 'id="pane-fundamental"' in an and "/technical?s=" in an
         assert c.get("/healthz").json()["ok"] is True
         fav = c.get("/favicon.ico")
         assert fav.status_code == 200 and fav.headers["content-type"].startswith("image/svg") and 'rel="icon"' in home
@@ -76,16 +76,16 @@ def test_pages_and_assets():
         fu = c.get("/markets/fundamentals/RELIANCE").json()
         assert fu["symbol"] == "RELIANCE" and "error" in fu          # no provider in tests: explains itself instead of failing
         an = c.get("/analysis").text
-        assert 'id="pane-fundamental"' in an and 'id="pane-technical"' in an and 'data-t="fundamental"' in an
+        assert 'id="pane-fundamental"' in an and 'data-t="fundamental"' in an
         ta = c.get("/markets/technicals/HDFCBANK?tf=daily").json()
         assert ta["summary"]["overall"] in ("Strong buy", "Buy", "Neutral", "Sell", "Strong sell") and len(ta["indicators"]) == 12 and len(ta["strip"]) == 5  # noqa: E501
         assert ta["pivots"]["methods"][0]["name"] == "Classic" and ta["moving_averages"][-1]["period"] == 200
         pe = c.get("/markets/peers/HDFCBANK").json()
         assert pe["sector"] == "Financials" and pe["rows"][0]["self"] and len(pe["rows"]) > 3
-        for page in ("/", "/news", "/quant", "/screener", "/sniper", "/watchlist", "/analysis", "/beta", "/legal", "/heatmap"):
+        for page in ("/", "/news", "/quant", "/screener", "/sniper", "/watchlist", "/analysis", "/technical", "/beta", "/legal", "/heatmap"):  # noqa: E501
             body = c.get(page).text
             nav = body[body.index('<nav class="nav">'):body.index("</nav>")]
-            for h in ("/", "/heatmap", "/news", "/quant", "/screener", "/sniper"):
+            for h in ("/", "/heatmap", "/news", "/quant", "/screener", "/technical", "/sniper"):
                 assert 'href="' + h + '"' in nav, (page, h)
             for h in ("/watchlist", "/desk", "/ipo", "/forex", "/global", "/investors"):   # parked, merged or deleted: out of the nav
                 assert 'href="' + h + '"' not in nav, (page, h)

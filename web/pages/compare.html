@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<title>Delta Desk · Compare reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500;600&family=JetBrains+Mono:wght@300;400;500&display=swap">
+<script>try{var t=localStorage.getItem('dd.theme');if(t==='dark')t='ink';if(t==='paper'||t==='midnight')t='mist';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/static/css/design.css">
+<link rel="stylesheet" href="/static/css/markets.css">
+</head>
+<body class="dashboard">
+<header class="top"><div class="wrap">
+  <div class="brand"><span aria-hidden="true">✢</span><b>Delta Desk</b><span class="tag">Quant</span></div>
+  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/quant" aria-current="page">Quant</a><a href="/screener">Screener</a><a href="/technical">Technical</a><a href="/sniper">Sniper</a></nav>
+  <div class="status"><span class="clock num" id="clock">—</span></div>
+</div></header>
+
+<main class="wrap">
+<div class="ticker" id="ticker"><span class="src">loading indices…</span></div>
+
+<div class="intro"><div><h1>Compare reports</h1><p>Compare research teams, stocks or dates using saved reports.</p></div></div>
+<nav class="quant-tabs" aria-label="Quant tools">
+  <a href="/quant">Backtest</a>
+  <a href="/quant?view=research">Research</a>
+  <a href="/quant/compare" aria-current="page">Compare reports</a>
+</nav>
+<section class="surface results" id="comparison">
+  <div class="bar"><h2>Saved research</h2><a href="/quant?view=research">New research</a></div>
+  <p id="notice" role="status">Loading saved reports…</p>
+  <div class="pair" id="choices" hidden>
+    <label>First report<select id="left"></select></label>
+    <label>Second report<select id="right"></select></label>
+  </div>
+  <div id="comparisonData"></div>
+  <p class="help">Confidence is an uncalibrated score. It does not estimate the probability of a profit.</p>
+</section>
+</main>
+<footer><div class="wrap"></div></footer>
+<script src="/static/js/common.js"></script>
+<script src="/static/js/ui.js"></script>
+<script src="/static/js/nav.js"></script>
+<script type="module" src="/static/js/compare.js"></script>
+</body>
+</html>

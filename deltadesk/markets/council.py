@@ -66,14 +66,15 @@ class BarsProvider(Protocol):
 
 CHART_RANGES: dict[str, tuple[str, str]] = {"1d": ("1d", "5m"), "5d": ("5d", "15m"), "1m": ("1mo", "1h"), "3m": ("3mo", "1d"),
                                             "6m": ("6mo", "1d"), "1y": ("1y", "1d"), "5y": ("5y", "1wk"), "all": ("max", "1mo")}
-STEP = {"5m": 300, "15m": 900, "1h": 3600, "1d": 86400, "1wk": 7 * 86400, "1mo": 30 * 86400}
+STEP = {"1m": 60, "30m": 1800, "5m": 300, "15m": 900, "1h": 3600, "1d": 86400, "1wk": 7 * 86400, "1mo": 30 * 86400}
 
 
 class SyntheticBars:
     name = "synthetic"
 
     def bars_for(self, symbol: str, rng_: str, itv: str) -> list[Bar]:
-        return self._gen(symbol, f"{rng_}:{itv}", STEP.get(itv, 86400), {"1d": 75, "5d": 125, "1mo": 150, "3mo": 65, "6mo": 125, "1y": 250}.get(rng_, 160))  # noqa: E501
+        n = 600 if itv == "1m" else {"1d": 75, "5d": 125, "1mo": 150, "3mo": 65, "6mo": 125, "1y": 250}.get(rng_, 160)
+        return self._gen(symbol, f"{rng_}:{itv}", STEP.get(itv, 86400), n)
 
     def bars(self, symbol: str, horizon: str) -> list[Bar]:
         return self._gen(symbol, horizon, {"15m": 900, "1h": 3600, "1d": 86400, "1w": 86400, "1mo": 7 * 86400, "3mo": 7 * 86400}.get(horizon, 30 * 86400), 160)  # noqa: E501
