@@ -1,5 +1,11 @@
 # Delta Desk handoff
 
+## 31 December 2026
+
+On `feature/quant-research`, open `/quant?view=research` and run both teams on the same stock. In **Compare reports**, each team has its own expandable reviews. Reports from the same team align by reviewer. Opening a report restores the team that produced it.
+
+New reports use the final decision after risk checks for the lead or portfolio manager’s text. The Markdown download includes the decision and the Research desk’s tool results. Previously saved reports keep their original text. Browser checks used synthetic data and rules mode. Automated tests used scripted model responses to exercise risk overrides.
+
 ## 30 December 2026
 
 The current navigation is Home, Heatmap, News, Quant, Screener and Sniper. Quant replaces Research and uses daily bars for a moving average backtest. Screener links filtered stocks to Quant and Analysis. The Research API remains available. Watchlist is still accessible at `/watchlist`.

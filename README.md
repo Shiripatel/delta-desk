@@ -38,7 +38,9 @@ tools/                page_harness.js: runtime smoke test for page scripts again
 The main pages are `/` (radar and ranking), `/heatmap`, `/news`, `/quant`, `/screener`, `/sniper`, `/analysis#SYMBOL/3m/<tab>`, `/beta`, `/legal`; `/watchlist` is parked (no nav link).
 Quant runs a long/cash simple moving average backtest using daily bars. Signals use the previous close and trades fill at the next open. Screener filters the ranking universe and links each result to Quant. Old `/research` links redirect to `/quant`.
 
-Open Research in Quant to run a committee review. At `/quant/compare`, select two completed reviews from the latest 40 runs to compare stocks or dates. The page reads saved reports without starting model calls or placing orders.
+Open **Quant → Research** to review a stock. The default Research desk combines equity, macro, quantitative and risk analysis into a five-point rating. The Investment committee weighs the bull and bear cases before a risk review and portfolio decision. Both teams work without an API key in rules mode. Confidence scores are uncalibrated.
+
+At `/quant/compare`, select two completed reports from the latest 40 runs. Compare the same team across stocks or dates, or inspect both teams’ reasoning on one stock. The two teams use different scoring scales. Opening the comparison reads saved reports without starting model calls or placing orders.
 
 Every page shares the same header, nav, ticker, footer and design tokens; the page table lives in
 `deltadesk/server/app.py` (`PAGE_ROUTES`).

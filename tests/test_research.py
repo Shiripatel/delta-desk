@@ -77,7 +77,7 @@ class _FakeLLM:
 
     def chat_tools(self, messages, tools, max_tokens=900, temperature=0.2, choice="auto"):
         role = next(k for k in self.PLAN if k in messages[0]["content"])
-        if role == "Portfolio":
+        if self.PLAN[role] is None:
             raise LLMError("fake 500: down")
         names, final = self.PLAN[role]
         if not any(m["role"] == "tool" for m in messages):
@@ -111,6 +111,14 @@ def test_research_desk_run(tmp_path):
     assert all(by[k]["report"].startswith("**Verdict**") for k in ("equity_research", "macro_strategy", "quant_research", "risk_analysis"))
 
 
+def test_committee_report_matches_risk_override(tmp_path):
+    model = _FakeLLM()
+    model.PLAN = {**model.PLAN, "Portfolio": (["council_vote"], 'Go long\n```json\n{"action":"long"}\n```')}
+    run = Research(MarketsService(), model, tmp_path / "r.json").start("INFY", wait=True)
+    assert run["decision"]["action"] == "wait" and run["decision"]["size_pct"] == 0
+    assert "WAIT Infosys" in run["report"] and "Go long" not in run["report"]
+
+
 class _DeskLLM(_FakeLLM):
     """Specialists all score +2 and the lead says buy, but risk analysis opposes: the rating must stop at hold."""
     PLAN = {"Lead · plan": (["get_market_data"], '**Starting point**\n- Up\n```json\n{"questions": {"equity": "Is P/E fair?"}}\n```'),
@@ -129,3 +137,5 @@ def test_research_desk_model_rating_capped_by_risk(tmp_path):
     d = run["decision"]
     assert d["scores"] == {"equity": 2, "macro": 2, "quant": 2} and d["rating"] == "hold" and d["action"] == "wait"
     assert d["confidence"] == 95 and d["size_pct"] == 0.0 and d["risk_stance"] == "oppose"
+    assert "HOLD Infosys" in by["research_rating"]["report"]
+    assert "capped at hold" in run["report"] and "**Rating**\n- Buy" not in run["report"]

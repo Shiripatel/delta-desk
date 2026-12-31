@@ -3,7 +3,15 @@ const esc=DD.esc;
 const stamp=r=>new Date(r.created*1000).toLocaleString('en-IN',{
   day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'
 })+' IST';
-export const mode=r=>r.agentic?r.model:r.model?.startsWith('rules')?'Rules only':'Rules with '+r.model+' commentary';
+export function mode(r){
+  if(!r.model)return 'Engine unknown';
+  if(!r.agentic)return r.model.startsWith('rules')?'Rules only':'Rules with '+r.model+' commentary';
+  const agents=r.agents||[];
+  if(agents.some(a=>a.mode==='rules')){
+    return agents.some(a=>a.mode==='model')?r.model+' with rules fallback':'Rules only (model unavailable)';
+  }
+  return r.model;
+}
 const recentDate=new Intl.DateTimeFormat('en-GB',{
   day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'
 });
@@ -26,18 +34,18 @@ function plan(name){
 function sources(d){
   if(!d.sources?.length)return '';
   return '<details data-role="sources"><summary>Sources<span>'+d.sources.length+' tool calls</span></summary><ul>'+
-    d.sources.map(s=>'<li>'+esc(s.agent)+' · '+esc(s.tool.replaceAll('_',' '))+' · '+esc(s.preview)+'</li>').join('')+'</ul></details>';
+    d.sources.map(s=>'<li>'+esc(s.agent)+' · '+esc(s.tool.replaceAll('_',' '))+' · '+esc(s.status)+' · '+esc(s.preview)+'</li>').join('')+'</ul></details>';
 }
 
 function render(r){
   const d=r.decision;
-  const source=[stamp(r),'Daily bars from '+(r.source||'an unrecorded source'),mode(r)].join(' · ');
+  const source=[r.title,stamp(r),'Daily bars from '+(r.source||'an unrecorded source'),mode(r)].join(' · ');
   $('heading').textContent=r.name+' · '+r.target;
   $('progress').textContent=source+' · '+(r.error||(d?'Completed':
     'Round '+r.round+' of '+r.rounds+' · '+r.done+' of '+r.agents.length+' reviews complete'));
   if(d){
     const stats=d.rating?[['Rating',d.rating],['Desk score',(d.desk_score>0?'+':'')+d.desk_score],
-      ['Confidence',d.confidence+'%'],['Size cap',d.size_pct+'%']]:
+      ['Confidence score',d.confidence+'/100'],['Size cap',d.size_pct+'%']]:
       [['Decision',d.action],['Bull / bear score',d.bull_score+' / '+d.bear_score],
       ['Risk stance',d.risk_stance],['Horizon',d.horizon]];
     $('decision').innerHTML='<div class="metrics">'+stats.map(([key,value])=>
@@ -48,7 +56,10 @@ function render(r){
   if(open.has('sources'))$('reviews').querySelector('[data-role="sources"]')?.setAttribute('open','');
   $('download').hidden=!r.report;
   $('download').onclick=()=>{
-    const text='# '+r.target+' · Delta Desk research\n\n'+source+'\n\n'+r.report;
+    const summary=d?'Final decision · '+(d.rating||d.action)+' · Risk · '+d.risk_stance+' · Size cap · '+d.size_pct+'%\n\n':'';
+    const evidence=d?.sources?.length?'\n\n## Sources\n\n'+d.sources.map(s=>
+      '- '+[s.agent,s.tool,s.status,s.preview].join(' · ')).join('\n'):'';
+    const text='# '+r.target+' · Delta Desk research\n\n'+source+'\n\n'+summary+r.report+evidence;
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
     link.download=r.target+'-'+r.id+'.md';
@@ -57,12 +68,12 @@ function render(r){
   };
 }
 
-async function start(symbol){
+async function start(symbol,team,signal){
   const matches=await DD.get('/markets/search?q='+encodeURIComponent(symbol));
   const match=matches.find(s=>s.kind==='stock'&&(s.key===symbol||s.name.toUpperCase()===symbol));
   if(!match)throw Error('Choose a tracked stock from the suggestions.');
-  const response=await fetch('/research/run',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({query:match.key,preset:$('team').value})});
+  const response=await fetch('/research/run',{method:'POST',signal,headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({query:match.key,preset:team})});
   const result=await response.json();
   if(!response.ok)throw Error(result.detail||'Could not start research.');
   return result;
@@ -70,7 +81,7 @@ async function start(symbol){
 
 export function initResearch(){
   const button=$('review').querySelector('button');
-  let current,version=0,timer;
+  let current,version=0,timer,controller;
   function address(symbol,id){
     if($('research').hidden)return;
     $('compareLink').href='/quant/compare'+(id?'?left='+encodeURIComponent(id):'');
@@ -80,6 +91,7 @@ export function initResearch(){
   }
   function reset(){
     version++;
+    controller?.abort();
     clearTimeout(timer);
     current=null;
     button.disabled=false;
@@ -96,7 +108,7 @@ export function initResearch(){
       const runs=await DD.get('/research/runs?limit=12');
       if(token!==version)return;
       $('recent').replaceChildren(new Option('Choose a report',''),...runs.map(r=>
-        new Option(r.target+' · '+(r.rating||r.action||r.status)+' · '+recentDate.format(r.created*1000),r.id)));
+        new Option(r.target+' · '+(r.preset==='research_desk'?'Desk':'Committee')+' · '+recentDate.format(r.created*1000),r.id)));
       $('recent').value=current?.id||'';
     }catch{
       if(token===version)$('recent').replaceChildren(new Option('History unavailable',''));
@@ -106,13 +118,15 @@ export function initResearch(){
     button.disabled=true;
     if(!current)$('progress').textContent='Loading research…';
     try{
-      const r=id?await DD.get('/research/run/'+encodeURIComponent(id)):await start($('stock').value.trim().toUpperCase());
+      if(!id)controller=new AbortController();
+      const r=id?await DD.get('/research/run/'+encodeURIComponent(id)):
+        await start($('stock').value.trim().toUpperCase(),$('team').value,controller.signal);
       if(token!==version)return;
       const first=!current;
       current=r;
       if(first){
         $('stock').value=r.target;
-        if(presets[r.preset])$('team').value=r.preset;
+        $('team').value=r.preset;
         address(r.target,r.id);
       }
       render(r);

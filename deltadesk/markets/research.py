@@ -325,7 +325,10 @@ class Research:
                             if t not in data:
                                 data[t] = self._tool(run["target"], t, None if t in called or st["mode"] == "model" else st, memo, memo_lock)  # noqa: E501
                         res = COMPOSE[spec["id"]](run, data, upstream, over)
-                        res["text"] = text or self._write(spec, run, data, upstream, res)
+                        # The structured decision includes the risk limits. A model draft
+                        # can still describe its original proposal, including a vetoed long.
+                        if "decision" not in res:
+                            res["text"] = text or self._write(spec, run, data, upstream, res)
                         results[task["id"]] = res
                         st["report"], st["output"], st["status"] = res["text"], res["line"], "done"
                     except Exception as exc:  # noqa: BLE001 - one agent failing is shown on its row, the run reports it
@@ -770,7 +773,8 @@ def _desk(label: str, sections: list[tuple[str, list[str]]], pts: list[dict], sc
     verdict = "favours owning it" if score > 0 else "argues against" if score < 0 else "mixed"
     body = "\n\n".join(f"**{h}**\n" + ("\n".join(f"- {x}" for x in xs) or "- Unavailable from this data source") for h, xs in sections)
     text = f"**Verdict**\n- {label} {score:+d}: {verdict}\n" + _bullets(pts) + "\n\n" + body
-    return {"score": score, "points": pts, "text": text, "line": f"{score:+d} · {len(pts)} point{'' if len(pts) == 1 else 's'}", "computed": {"score": score}}
+    line = f"{score:+d} · {len(pts)} point{'' if len(pts) == 1 else 's'}"
+    return {"score": score, "points": pts, "text": text, "line": line, "computed": {"score": score}}
 
 
 def _pt(text: str, w: int = 1) -> dict:
@@ -897,8 +901,9 @@ def research_rating(run: dict, data: dict, up: dict, over: dict | None = None) -
     said = str((over or {}).get("rating", "")).strip().lower()
     if said in RATINGS:
         i = RATINGS.index(said)
-    if rk["stance"] == "oppose":   # a rating above hold against risk analysis is refused
-        i = min(i, 2)
+    capped = rk["stance"] == "oppose" and i > 2
+    if capped:
+        i = 2
     rating = RATINGS[i]
     action = "long" if i >= 3 else "wait" if i == 2 else "avoid"
     cn = data.get("council_vote") or {}
@@ -911,8 +916,9 @@ def research_rating(run: dict, data: dict, up: dict, over: dict | None = None) -
     lead = lambda k: next((p["text"] for p in sorted(up["task-" + k]["points"], key=lambda p: -p["weight"])), "no evidence in the data")  # noqa: E731
     best = max(sc, key=lambda k: sc[k] if total >= 0 else -sc[k])
     worst = min(sc, key=lambda k: sc[k] if total >= 0 else -sc[k])
+    limit = "\n- Risk analysis opposed taking a position, so the final rating is capped at hold." if capped else ""
     text = (f"**Rating**\n- {rating.upper()} {run['name']}: desk score {total:+d} (equity {sc['equity']:+d}, macro {sc['macro']:+d}, quant {sc['quant']:+d}); "  # noqa: E501
-            f"risk {rk['stance']}\n\n**What carried it**\n- {best.capitalize()} {sc[best]:+d}: {lead(best)}\n\n"
+            f"risk {rk['stance']}{limit}\n\n**What carried it**\n- {best.capitalize()} {sc[best]:+d}: {lead(best)}\n\n"
             f"**What argues against**\n- {worst.capitalize()} {sc[worst]:+d}: {lead(worst)}; council at three months {cn.get('stance', 'unavailable')}\n\n"  # noqa: E501
             f"**Sizing**\n- {size:.1f} % of the portfolio · stop {decision['stop_pct']:.1f} % · target +{decision['target_pct']:.1f} %\n\n"
             f"**Review triggers**\n- Confidence {conf} %; re-run on new filings, a 200-day cross or a stop-out")
