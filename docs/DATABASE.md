@@ -15,3 +15,7 @@ The current application is a single Python service with typed, in-process agent 
 Runtime files are intentionally ignored by Git. Protect backup, restore, retention and permissions for contact information, tokens and private research state. Use temporary directories and synthetic fixtures in tests. Do not wipe files to hide a defect.
 
 Target persistence (proposed in [PLAN](PLAN.md) and [ROADMAP](ROADMAP.md)): recorded ticks with replay, structured decision/fill/outcome journal, then per-user data with authorization. Before adoption define IDs, time zone/timestamps, schema/migration, consistency, concurrency, retention and recovery. Verify restart behavior and data isolation; do not claim scalability based on a JSON prototype.
+
+## Current contract facts
+
+See [source inventory](CODE-INVENTORY.md) for Pydantic contracts/settings and actual routes. The default Pipeline's decision dict, bus and PaperBroker state are process-local; restart resets the paper session. `DD_FEED=replay` is listed in Settings but no feed factory implementation exists. A waitlist PostgreSQL table is not a trading journal or tenant database. The durable research store retains the last 40 runs; repeated matching runs within 600 seconds may reuse an existing result; at most three run at once. Treat research results and client contact details as sensitive runtime data.

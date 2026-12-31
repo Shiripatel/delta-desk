@@ -18,4 +18,4 @@ Applies to Codex, Claude Code and all coding assistants working in this reposito
 
 ## Before opening a pull request
 
-Run the checks in [TESTING-QA.md](docs/TESTING-QA.md); report exact commands, pass/fail and anything skipped. Update affected API/data/design/security docs and append a dated handoff to STATUS.md for behavior changes. Provide requirement, screenshots for UI changes, test evidence and remaining gaps. Do not merge or deploy without maintainer direction.
+Read [documentation maintenance](docs/DOCS-MAINTENANCE.md), update routes/contracts and regenerate `python3 tools/check_docs.py --write` when applicable; run `python3 tools/check_docs.py`. Run the checks in [TESTING-QA.md](docs/TESTING-QA.md); report exact commands, pass/fail and anything skipped. Update affected API/data/design/security docs and append a dated handoff to STATUS.md for behavior changes. Provide requirement, screenshots for UI changes, test evidence and remaining gaps. Do not merge or deploy without maintainer direction.

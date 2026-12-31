@@ -9,3 +9,7 @@ Follow [AGENTS.md](../AGENTS.md), the approved [BRD](BRD.md) and [roadmap](ROADM
 5. For UI changes use [Design](DESIGN.md) and shared scale/navigation. Provide a meaningful loading/empty/error state and labels for rules, synthetic or delayed data.
 6. Test offline with fake feeds/models and temporary data; update request/response map, persistence/security notes and STATUS when affected. Log a separate result for any authorized real-feed verification.
 7. Submit one PR with requirement/acceptance links, tests, screenshots where relevant, trade-offs and open limitations. No live routing, new paid provider or secret in a documentation or research PR.
+
+## Documentation as a deliverable
+
+Use [maintenance matrix](DOCS-MAINTENANCE.md) and [code inventory](CODE-INVENTORY.md). Run `python3 tools/check_docs.py --write` after changing decorated routes, page mapping, contract fields, config or tests; update the corresponding human-readable API/design/data/security spec together. Do not amend the generated file manually or use a green docs check as a substitute for testing.

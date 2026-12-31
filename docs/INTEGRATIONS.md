@@ -16,3 +16,5 @@ Implemented adapters and optional configuration are not proof of available live 
 | MCP | Proposed only | See [MCP connection](MCP-CONNECTION.md). |
 
 For changes identify owner, permitted data flow and retention, environment variable names (not values), observability, fallback, rate and cost limits, and deterministic tests. Keep external verification separate from offline CI.
+
+Configuration and actual provider paths are listed in [code inventory](CODE-INVENTORY.md), [.env example](../.env.example) and `markets/llm.py` / `feeds/__init__.py`. `DD_LLM=none` switches to rules; Ollama requires explicit selection. `DD_FEED=replay` is accepted by Settings but unsupported by make_feed. No provider fee/free-tier, real credential or current exchange entitlement is verified by repository inspection.

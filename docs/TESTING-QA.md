@@ -18,3 +18,7 @@
 | Web | Route/nav consistency, charts at narrow/wide sizes and all themes, keyboard, loading/error/empty, no stale or mislabelled source. |
 
 Tests live under [tests/](../tests/) and mirror package features. Record commit, environment, exact commands/result, manual cases, failures and skipped checks. Live market/provider testing requires a separate observed run and cannot be inferred from synthetic tests. File-backed persistence, privacy and regulatory/live readiness require separate acceptance before release.
+
+## Routine checks and reported evidence
+
+Last application handoff (31 Dec) reports 64 pytest passes for the earlier implementation session; that is historical, not a fresh result for this documentation refresh. During routine development run `uv run pytest -q`, `uv run ruff check .`, `node --test tests/backtest.test.mjs`; add targeted test file(s) from [code inventory](CODE-INVENTORY.md). Run `python3 tools/check_docs.py` for structure; it cannot verify financial correctness, live feed access, legal readiness, or browser behavior.

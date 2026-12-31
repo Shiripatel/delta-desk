@@ -11,3 +11,7 @@
 | Live readiness (not authorized by this guide) | Broker, regulatory/compliance, account, risk and execution release decisions | Separate product approval, documented compliance/broker verification, staged validation. Do not switch to live in an ordinary feature PR. |
 
 Each deliverable links a BRD or roadmap item, has a focused branch, owner, acceptance checks and known limitations. Finish with lint, tests, UI checks if relevant and updated handoff. An experiment proposal must include hypothesis, inputs/rights, baseline, bias risk, metrics and reproducibility; no promotional performance claims without evidence.
+
+## Daily start/end routine
+
+Start with [handoff](STATUS.md), [roadmap](ROADMAP.md), actual [code inventory](CODE-INVENTORY.md) and any open requirement. End with verified local/CI evidence, explicit limitations and a small dated STATUS entry. Use [documentation maintenance](DOCS-MAINTENANCE.md) to update canonical references. Current ready-to-research work includes F&O review diff tests, pattern validation and data-quality/measurement work; live and account expansion remain separate gates.

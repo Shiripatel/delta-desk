@@ -1,6 +1,6 @@
 # Delta Desk documentation index
 
-Documentation baseline • 31 December 2026. This links the 15 engineering areas needed for AI-assisted development. Existing BRD, architecture, build plan, roadmap and handoff remain authoritative for their topics. The code is the source for implemented behavior. [STATUS.md](STATUS.md) records the latest changes; historical or planned features must be clearly labelled.
+Source-reviewed baseline • 31 December 2026 • application commit `f1e0195`. Start with the [code inventory](CODE-INVENTORY.md) and [documentation maintenance](DOCS-MAINTENANCE.md). This links the 15 engineering areas needed for AI-assisted development. Existing BRD, architecture, build plan, roadmap and handoff remain authoritative for their topics. The code is the source for implemented behavior. [STATUS.md](STATUS.md) records the latest changes; historical or planned features must be clearly labelled.
 
 | # | Documentation area | Canonical entry point | Supporting references |
 |---|---|---|---|

@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Document | Solution architecture |
-| Version | 1.0 |
+| Version | 1.1 (source-reviewed) |
 | Date | 31 December 2026 |
-| Status | Describes the code on `main`; target state marked as such |
+| Status | Reviewed against application commit `f1e0195`; target state marked as such. [Code inventory](CODE-INVENTORY.md) is generated from source. |
 | Related | [BRD.md](BRD.md) · [PLAN.md](PLAN.md) · [ROADMAP.md](ROADMAP.md) · [STATUS.md](STATUS.md) |
 
 ---
@@ -60,7 +60,7 @@ share data sources and the web layer:
 | Storage (target) | Parquet per session for ticks and bars (DuckDB queries); SQLite for decisions and journal; Postgres when multi-user | Replay and audit |
 | LLM | Provider-agnostic client (`markets/llm.py`): Groq, OpenRouter, DeepSeek, OpenAI, Gemini, Ollama | Swap providers by environment variable |
 | Packaging | uv, hatchling; CLI `deltadesk` | Reproducible installs |
-| Quality | pytest (59 tests), node test for the backtest, ruff; GitHub Actions CI | Green on every push |
+| Quality | pytest, Node backtest test, ruff; GitHub Actions CI | Tests and page-script parse checks; actual CI result belongs to its commit, not a permanent claim |
 | Deploy | Docker; Oracle Cloud always-free VM in Mumbai with Caddy (kit in `deploy/oracle/`) | Static IP needed for SEBI live mode |
 
 ## 3. Code layout
@@ -92,8 +92,8 @@ share data sources and the web layer:
 |---|---|
 | `service.py` | Facade used by every route: indices, index detail with breadth and sectors, search, bars, peers, technicals, fundamentals |
 | `quotes*.py` | Quote providers (synthetic, Yahoo, Upstox REST) behind one interface, 180 s cache |
-| `universe.py`, `upstox_master.py` | Index constituents and weights, instrument master |
-| `technicals.py`, `fundamentals.py` | Indicator verdicts per timeframe; statements, ratios and scores from filings (12 h cache) |
+| `universe.py`, `upstox_master.py`, `fo_list.py` | Index constituents and weights, instrument master, F&O equity list (15-day review, stored/bundled fallback) |
+| `technicals.py`, `ta_view.py`, `fundamentals.py` | Indicator/technical views, candle patterns and pivots; statements, ratios and scores from filings (12 h cache) |
 | `ai_rank.py`, `track.py` | AI score (rules model v0) and its walk-forward track record per zone against the base rate |
 | `council.py` | Ten rule agents voting per stock at a chosen horizon |
 | `news.py` | RSS wire, stock tagging, impact call (lexicon v0) |
@@ -120,7 +120,7 @@ Topics: `plan`, `snapshot`, `regime`, `chain`, `signals`, `trigger`, `decision`,
 The WebSocket `/stream` relays every topic to the Sniper page. A `CycleReport` records duration and per-agent
 status for each cycle.
 
-**Risk controls (config, not code):** account size, margin cap, max loss per trade, daily drawdown, max lots, max
+**Risk controls (configuration enforced by code):** account size, margin cap, max loss per trade, daily drawdown, max lots, max
 open structures, net vega and delta bands, trading window. The risk agent can veto any candidate. The kill switch
 (`POST /kill`) flattens positions and disarms the desk.
 
@@ -143,7 +143,7 @@ target at twice the stop, no long (or no rating above hold) against an opposing 
 
 ### 4.4 Server (`deltadesk/server/`)
 
-* About 55 routes grouped as: pages; markets (`/markets/*`); news (`/news/*`); research (`/research/*`); desk
+* Current routes are enumerated in the [API reference](API.md) and [source inventory](CODE-INVENTORY.md), grouped as: pages; markets (`/markets/*`); news (`/news/*`); research (`/research/*`); desk
   (`/state`, `/limits`, `/decisions`, approve, reject, `/kill`, `/sniper/config`, `/stream`); alerts; waitlist;
   owner and health (`/owner`, `/healthz`, `/admin/traffic`).
 * `warm.py` fills caches at start and refreshes quote-driven data every few minutes and rankings every ten.
@@ -159,8 +159,9 @@ target at twice the stop, no long (or no rating above hold) against an opposing 
 | Quant | `/quant` | Bars (backtest runs in the browser), research runs |
 | Compare | `/quant/compare` | Saved research runs |
 | Screener | `/screener` | AI ranking |
+| Technical | `/technical?s=SYMBOL&tf=1h` | F&O list, `/markets/ta/{symbol}` factors/pivots/candles/patterns; timeframe-specific views |
 | Sniper | `/sniper` | `/stream`, decisions, sniper config |
-| Analysis | `/analysis#SYMBOL/…` | Fundamentals, technicals, peers, council |
+| Analysis | `/analysis#SYMBOL/…` | Fundamentals, peers, council; Technical selection redirects to the dedicated page |
 | Watchlist (parked) | `/watchlist` | Watchlist, agent chat |
 | Beta, Legal | `/beta`, `/legal` | Waitlist |
 
@@ -182,11 +183,11 @@ paper order → fill and position published → blotter and chart update.
 
 | Control | Implementation |
 |---|---|
-| Write protection | `DD_OWNER_TOKEN`: 15 state-changing routes return 401 without the token (header, query or 30-day HttpOnly cookie) |
+| Write protection | `DD_OWNER_TOKEN`: guarded mutations return 401 without the token (header, query or 30-day HttpOnly cookie). With no token the lock is open. Research, chat and waitlist are public; see API/security. |
 | Secrets | Environment variables and `.env` (ignored by Git); generated by `deploy/oracle/setup.sh` on the host |
 | Broker credentials | Daily login flow per broker; tokens never logged |
 | Public surface | Reads, the stream, the waitlist and the chat are public; add a per-IP rate limit before any paid model key |
-| Execution | Paper only; live mode requires configuration and the BRD's live-trading gate |
+| Execution | Default Pipeline instantiates `PaperBroker`; there is no live order adapter. `DD_MODE=live` is an accepted configuration value, not proof of live execution or authorization. |
 
 ## 7. Deployment
 
@@ -207,15 +208,15 @@ paper order → fill and position published → blotter and chart update.
 
 ## 9. Known limitations and technical debt
 
-* Yahoo's unofficial endpoints are the only live quote source until Upstox runs.
+* Yahoo's unofficial endpoints provide delayed/source-dependent data. Upstox quote/feed code exists; independently verify live feed credentials, timestamps and entitlement before representing data as live.
 * No persistence for sniper decisions and fills across restarts (journal not built).
 * The bus is in-process; scaling past one process needs Redis Streams.
 * One shared watchlist; accounts are not built.
-* Every "AI" component is rules v0; only the AI score has a measured track record.
+* The AI ranking, council and news impact are rules-based; chat and research may use an optional model (rules fallback). Research confidence is uncalibrated; only the ranking has an existing historical track-record feature.
 
 ## 10. Target architecture (next steps)
 
-1. **Recorder and replay:** Parquet per session under `data/ticks/`; `DD_FEED=replay` runs any recorded day.
+1. **Recorder and replay (proposed):** Parquet per session under `data/ticks/`. Settings accepts `DD_FEED=replay`, but `make_feed` currently raises for it; replay is not executable yet.
 2. **Journal:** SQLite store of decisions, fills and outcomes; `/journal` endpoint and table.
 3. **Calibration:** confidence bucket against hit rate; the confluence gate's threshold learns from it.
 4. **Accounts:** single-user login, then per-user data in Postgres.

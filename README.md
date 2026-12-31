@@ -8,7 +8,7 @@ Status: private beta, paper trading only. Source is published to read and follow
 
 `docs/STATUS.md` is the hand-off: what exists, what is real, what is next. Read it first.
 
-For engineering work, use the [15-area documentation index](docs/DOCUMENTATION.md) and [shared coding assistant instructions](AGENTS.md).
+For engineering work, use the [15-area documentation index](docs/DOCUMENTATION.md), [source-derived code inventory](docs/CODE-INVENTORY.md) and [shared coding assistant instructions](AGENTS.md).
 
 ## Layout
 
@@ -27,7 +27,7 @@ deltadesk/            Python package
   cli.py              `deltadesk run` (one synthetic day) and `deltadesk serve`
 web/
   pages/              one self-contained HTML file per page
-  static/css/         design.css (tokens, three themes, header, tables, cards), ai.css
+  static/css/         design.css (tokens, Mist/White/Ink, header, tables, cards), ai.css
   static/js/          common.js (shared helpers), nav.js (theme, beta pill, legal footer), ui.js (logos), ai.js (radar, ranking)
   static/vendor/      Lightweight Charts
 data/                 runtime state, gitignored: watchlists, waitlist, alerts, caches, traffic log
@@ -37,7 +37,7 @@ tools/                page_harness.js: runtime smoke test for page scripts again
 .claude/skills/       the design system skill every page follows
 ```
 
-The main pages are `/` (radar and ranking), `/heatmap`, `/news`, `/quant`, `/screener`, `/sniper`, `/analysis#SYMBOL/3m/<tab>`, `/beta`, `/legal`; `/watchlist` is parked (no nav link).
+The main navigation is Home (`/`), Heatmap, News, Quant, Screener, Technical (`/technical?s=SYMBOL&tf=1h`), Sniper. Analysis, Compare (`/quant/compare`), Beta, Legal and parked Watchlist are also served. The Technical page uses the F&O stock list, factors, support/resistance and chart patterns. The old Research page redirects to Quant.
 Quant runs a long/cash simple moving average backtest using daily bars. Signals use the previous close and trades fill at the next open. Screener filters the ranking universe and links each result to Quant. Old `/research` links redirect to `/quant`.
 
 Open **Quant → Research** to review a stock. The default Research desk combines equity, macro, quantitative and risk analysis into a five-point rating. The Investment committee weighs the bull and bear cases before a risk review and portfolio decision. Both teams work without an API key in rules mode. Confidence scores are uncalibrated.
@@ -53,11 +53,11 @@ Every page shares the same header, nav, ticker, footer and design tokens; the pa
 uv sync                                          # Python 3.12 and dependencies
 cp .env.example .env                             # optional keys: Upstox, WhatsApp, Telegram, admin token
 DD_QUOTES=yahoo uv run deltadesk serve --port 8000   # real delayed quotes, filings and news; http://127.0.0.1:8000
-uv run deltadesk serve                           # fully synthetic market, works offline
-uv run deltadesk run --fast --auto-approve       # one synthetic range day in the terminal
+DD_FEED=synthetic DD_QUOTES=synthetic DD_MODE=paper DD_LLM=none uv run deltadesk serve  # explicit synthetic paper mode
+DD_FEED=synthetic DD_MODE=paper uv run deltadesk run --fast --auto-approve  # one synthetic paper day in the terminal
 ```
 
-Checks: `uv run ruff check .` and `uv run pytest -q`; CI also parse-checks every page script with node.
+Checks: `uv run ruff check .`, `uv run pytest -q`, `node --test tests/backtest.test.mjs`, and `python3 tools/check_docs.py`. CI also parse-checks inline page scripts. After structural changes regenerate the inventory with `python3 tools/check_docs.py --write`.
 
 Owner lock: on a public host set `DD_OWNER_TOKEN` in `.env`. The kill switch, approve / reject, the sniper desk
 config, watchlist edits and alert rules then answer 401 unless the request carries the token; open
@@ -72,9 +72,7 @@ laptop, nothing is locked.
   cached twelve hours under `data/fundamentals/cache`.
 * News: public RSS feeds of Economic Times, Moneycontrol, Mint and Business Standard; impact calls are a
   lexicon rule (v0) with cues shown.
-* Everything labelled "AI" is a transparent rules model (v0) until it is calibrated. The one exception is the
-  research API when a tool-calling language-model key is set (for example `GROQ_API_KEY`): its agents then choose
-  their tools and make their own calls, inside fixed risk rules, and each row says which one did the thinking.
+* Ranking, council and news impact use transparent rules (v0); chat and research optionally use a configured model with rules fallback. Tool-capable research agents choose allowed tools inside deterministic risk rules. Confidence/rating is not a calibrated return forecast.
 
 ## Sniper (signal confluence)
 

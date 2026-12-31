@@ -13,3 +13,9 @@ Reproduce with synthetic feed and quotes, paper mode, no real credentials, tempo
 | Restart lost paper history or files | Check current file location/volume and known in-process journal limitations. Preserve backups and inspect data safely; don't claim a durable journal. |
 
 Add a regression fixture and smallest fix, run [QA](TESTING-QA.md), then update [STATUS](STATUS.md). Redact owner/admin/provider tokens and contact data; stop and escalate if a change would compromise paper-only operation or access controls.
+
+## Daily diagnostics (local paper mode)
+
+- `curl -fsS http://127.0.0.1:8000/healthz` reports quote source, mode, owner lock and warmer state; `/markets/source` exposes source labeling.
+- `uv run pytest -q tests/test_server.py tests/test_pipeline.py` isolates routes and paper workflow; `uv run pytest -q tests/test_research.py tests/test_ta_view.py` checks research and technical views; use the source fixture and never force a live order.
+- `node --test tests/backtest.test.mjs` checks client backtest behavior. Run `python3 tools/check_docs.py` when a runbook/API path seems stale.

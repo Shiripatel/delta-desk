@@ -1,6 +1,6 @@
 # Delta Desk MCP connections
 
-**Status: proposed/not configured in the inspected repository.** Research teams already use named tools on the internal markets service in [research.py](../deltadesk/markets/research.py), and optional LLM tool calls through [llm.py](../deltadesk/markets/llm.py). These are not an MCP server. A developer's MCP connection is distinct from product connectivity.
+**Status: not configured in application source as of `f1e0195` (31 December 2026).** No MCP server manifest or dependency was found in the inspected tree. This is an unimplemented capability, not a working configuration. Research teams already use named tools on the internal markets service in [research.py](../deltadesk/markets/research.py), and optional LLM tool calls through [llm.py](../deltadesk/markets/llm.py). These are not an MCP server. A developer's MCP connection is distinct from product connectivity.
 
 Candidate read-only experiments: approved market-data or filing lookup with clear provider provenance. Document use case, data rights and freshness, tool schema, permissions, rate/cost limits, credentials, failure/retry behavior and data destinations first.
 
