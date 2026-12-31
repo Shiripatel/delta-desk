@@ -55,7 +55,6 @@ window.DDAI=(function(){
       return [C+r*Math.cos(ang),C+r*Math.sin(ang)]}
     function build(sectors){var n=sectors.length,s='';
       for(var sc=1;sc<=10;sc++){var r=34+(10-sc)*30;s+='<circle class="ring-r'+(sc>=7?' buy':sc<=3?' sell':' hold')+'" cx="'+C+'" cy="'+C+'" r="'+r+'"/>';if(sc%3===1||sc===10)s+='<text x="'+(C+4)+'" y="'+(C-r+11)+'">'+sc+'</text>'}
-      s+='<text class="zone" x="'+C+'" y="'+(C-34-30*3+22)+'" text-anchor="middle">buy zone</text><text class="zone" x="'+C+'" y="'+(C+34+30*5.5)+'" text-anchor="middle">hold · no trade</text><text class="zone" x="'+C+'" y="'+(C+34+30*8.5)+'" text-anchor="middle">sell zone</text>';
       sectors.forEach(function(sec,i){var a=(i/n)*2*Math.PI-Math.PI/2;s+='<line class="spoke" x1="'+(C+34*Math.cos(a))+'" y1="'+(C+34*Math.sin(a))+'" x2="'+(C+318*Math.cos(a))+'" y2="'+(C+318*Math.sin(a))+'"/>';
         var am=a+Math.PI/n,lx=C+330*Math.cos(am),ly=C+330*Math.sin(am);s+='<text class="lbl" x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="'+(Math.cos(am)>0.2?'start':Math.cos(am)<-0.2?'end':'middle')+'">'+esc(sec)+'</text>'});
       s+='<g class="trails"></g><g class="pts"></g>';svg.innerHTML=s;fit()}

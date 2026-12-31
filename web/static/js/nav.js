@@ -1,4 +1,4 @@
-/* Shared header: theme choice, the Join-beta pill and the legal footer, injected so every page carries the same. */
+/* Shared header: theme choice and the legal footer, injected so every page carries the same. */
 (function(){
   /* theme: stored choice wins; otherwise Mist (light grey), or Ink when the system prefers dark */
   var THEMES=[['mist','Mist · light grey'],['white','White'],['ink','Ink · dark']];
@@ -15,8 +15,7 @@
   var top=document.querySelector('header.top');
   if(top){var fit=function(){var h=top.offsetHeight;if(h)document.documentElement.style.setProperty('--sticky-top',h+'px')};fit();
     if(window.ResizeObserver){new ResizeObserver(fit).observe(top)}else{window.addEventListener('resize',fit)}}
-  /* beta pill in the header, standard footer on every page */
-  if(status&&!document.getElementById('betaLink')&&location.pathname!=='/beta'){var b=document.createElement('a');b.id='betaLink';b.href='/beta';b.className='beta';b.textContent='Join beta';status.insertBefore(b,status.firstChild)}
+  /* standard footer on every page */
   var foot=document.querySelector('footer .wrap');
   if(foot){var y=new Date().getFullYear();foot.className='wrap legal';foot.innerHTML='<div class="l3"><span><b>✢ Delta Desk</b> · beta · paper trading only. Nothing here is investment advice. © '+y+'</span><span><a href="/legal">Legal</a><a href="/legal#risk">Risk</a><a href="/legal#data">Data</a><a href="/beta">Beta</a></span></div>'}
 })();

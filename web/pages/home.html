@@ -4,183 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-<title>Delta Desk · AI radar</title>
+<title>Delta Desk · Market today</title>
 <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{var t=localStorage.getItem('dd.theme');if(t==='dark')t='ink';if(t==='paper'||t==='midnight')t='mist';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/static/css/design.css">
 <link rel="stylesheet" href="/static/css/ai.css">
 <style>
-
-.up{color:var(--good)}.dn{color:var(--bad)}.muted{color:var(--ink-3)}
-
-/* ---- hero ---- */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space);align-items:center;padding:var(--section-gap) 0;border:0}
-.hero > div{min-width:0}
-.dashboard main .hero h1{margin:0}
-h1{margin:0;font:600 var(--fs-5)/1.3 var(--sans);letter-spacing:-.02em;text-wrap:balance}
-h1 em{font-style:normal}
-.hero > div{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
-.sentiment{font-size:var(--fs-2);font-weight:500}
-#radar,#ranking,#track{background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
-#ranking,#track{margin-top:var(--section-gap)}
-#ranking .tbl-wrap,#track .tbl-wrap{margin:0;border:0;border-radius:0}
-#tabs button{padding-block:10px}
-#tabs button[aria-pressed=true]{font-weight:600}
-#tabs .meta{align-self:center;white-space:normal}
-#rdBox{padding:var(--space)}
-#rdMode button{white-space:nowrap;min-height:34px}
-#rdPlay{min-height:34px}
-#aiHead small{font-size:var(--fs-1)}
-@media(max-width:360px){#rdMode{display:grid;width:100%}#rdMode button{border:0}}
-.rd-ctl{padding:0 var(--space) 8px}
-@media(max-width:600px){
-  #tabs button{padding:12px 8px;font-size:var(--fs-1);border:0}
-  #rdBox{padding:12px 2px}
-  #rdMode button{padding:8px 8px}
-  .hero .zones div{padding:0}
-  .hero .zones span{font-size:var(--fs-2)}
-  .hero .zones small{font-size:var(--fs-1)}
-}
-.hero p{max-width:60ch;margin:0;font-size:var(--fs-1);color:var(--ink-2)}
-.zones{display:flex;gap:16px}
-.zones div{display:flex;align-items:center;gap:6px;padding:0;min-width:0}
-.zones b{font:600 var(--fs-5)/1 var(--sans);letter-spacing:-.02em}
-.zones span{font-size:var(--fs-1);line-height:1.2;color:var(--ink-2)}
-.zones small{display:none;font-size:var(--fs-1);color:var(--ink-3);margin-top:4px}
-.zones .g b{color:var(--good)}.zones .a b{color:var(--warn)}.zones .r b{color:var(--bad)}
-.asof{font-size:var(--fs-1);color:var(--ink-3)}
-/* ---- radar block ---- */
-.rd-ctl .seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
-.rd-ctl .seg button{border:0;border-right:1px solid var(--line);border-radius:0;padding:8px 12px}
-.rd-ctl .seg button:last-child{border-right:0}
-.rd-ctl .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.rgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}
-.rgrid > div{min-width:0}
-.rgrid .left{border-right:1px solid var(--line)}
-.radar svg{max-width:860px}
-.side{padding:var(--space)}
-.side h3{margin:0 0 4px;font:600 var(--fs-3)/1.4 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink)}
-.pick{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;border-bottom:1px solid var(--line);font-size:var(--fs-1)}
-.pick b{font-weight:500}.pick em{font-style:normal;color:var(--ink-3);font-size:var(--fs-1);margin-left:4px}
-.side table{width:100%;border-collapse:collapse;font-size:var(--fs-1);margin-top:4px}
-.side th{font-weight:400;text-align:left;color:var(--ink-3);font-size:var(--fs-1);letter-spacing:0;text-transform:none;padding:8px 0;border-bottom:1px solid var(--line)}
-.side td{padding:8px 0;border-bottom:1px solid var(--line)}
-.side td.num,.side th.num{text-align:right}
-.side .block{margin-top:16px}
-.more{display:block;width:100%;padding:12px;text-align:center;font-size:var(--fs-1);color:var(--ink-2);border-top:1px solid var(--line)}
+/* Home: the market first (your list | the index | the news), then the AI scores with their record beside them */
+.dashboard main.home{padding:0}
+.dashboard main.home .ticker{margin-inline:0}
+.home h1,.home h2{font:var(--section-title);margin:0;color:var(--ink)}
+.dashboard main.home h1{font:var(--title)}
+.band{display:grid;background:var(--card);border-bottom:1px solid var(--line-2)}
+.market{grid-template-columns:300px minmax(0,1fr) 380px}
+.scores{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.band > div{min-width:0}
+.band > div + div{border-left:1px solid var(--line-2)}
+.hd{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;min-height:40px;padding:4px var(--space);border-bottom:1px solid var(--line)}
+.hd .meta,.hd a{font-size:var(--fs-1);color:var(--ink-3)}
+.hd .end{margin-left:auto}
+.hd a:hover{color:var(--ink);text-decoration:underline}
+.sub{padding:0 var(--space);background:var(--thead);border-block:1px solid var(--line);font:500 var(--fs-1)/27px var(--sans);color:var(--ink-2)}
+.hd + .sub{border-top:0}
+/* one quote line, the same in every list */
+.q{display:grid;grid-template-columns:minmax(0,1fr) 72px 80px;gap:8px;align-items:center;height:30px;padding:0 var(--space);border-bottom:1px solid var(--line);font-size:var(--fs-2)}
+.q:hover{background:var(--fill)}
+.q b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q span{text-align:right;white-space:nowrap}.q .c{font-size:var(--fs-1)}
+.none{margin:0;padding:12px var(--space);font-size:var(--fs-1);color:var(--ink-3)}
+.pick1{display:flex;gap:4px}
+.pick1 button{padding:4px 8px;font:500 var(--fs-2)/20px var(--sans);color:var(--ink-2);border-bottom:2px solid transparent;white-space:nowrap}
+.pick1 button:hover{color:var(--ink)}
+.pick1 button[aria-pressed=true]{color:var(--accent-deep);border-color:currentColor}
+.pick1.sm button{font-size:var(--fs-1)}
+.ixq{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:8px var(--space) 0}
+.ixq a{font:var(--title)}
+.ixq span{font-size:var(--fs-1);color:var(--ink-3)}
+#ixChart{height:236px;margin:4px var(--space) 8px}
+.breadth{display:flex;align-items:center;gap:12px;padding:0 var(--space) 10px;font-size:var(--fs-1)}
+.breadth i{flex:1;height:6px;border-radius:3px;background:var(--bad);overflow:hidden;display:block}
+.breadth i u{display:block;height:100%;background:var(--good);border-right:2px solid var(--card)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.two > div + div{border-left:1px solid var(--line)}
+.two > div{min-width:0}
+.sec{display:grid;grid-template-columns:88px minmax(0,1fr) 64px;gap:8px;align-items:center;height:28px;padding:0 var(--space);font-size:var(--fs-1);color:var(--ink-2)}
+.sec .sb{position:relative;height:8px;background:linear-gradient(var(--line-2),var(--line-2)) center/1px 100% no-repeat}
+.sec .sb i{position:absolute;top:0;bottom:0;border-radius:2px}
+.sec .sb .up{left:50%;background:var(--good)}.sec .sb .dn{right:50%;background:var(--bad)}
+.sec span:last-child{text-align:right}
+.nw{display:grid;grid-template-columns:40px 34px minmax(0,1fr);gap:8px;padding:5px var(--space);border-bottom:1px solid var(--line);font-size:var(--fs-2);line-height:19px}
+.nw:hover{background:var(--fill)}
+.nw span{font-size:var(--fs-1);color:var(--ink-3)}
+.nw b{font-weight:400;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nw .good{color:var(--good)}.nw .bad{color:var(--bad)}
+/* AI scores */
+.rec{display:flex;gap:4px 16px;flex-wrap:wrap;padding:8px var(--space);background:var(--card);border-bottom:1px solid var(--line);font-size:var(--fs-1);color:var(--ink-3)}
+.rec b{font-weight:600;color:var(--ink)}
+.home .radar svg{max-width:760px}
+.home .radar{padding:8px}
+.home .rd-ctl{padding:0 var(--space) 8px}
+.home .tbl-wrap{margin:0;border:0;border-radius:0}
+/* the short table: rank, company, score, past win rate, past 3M, chart, risk */
+#aiHead th:is(:nth-child(3),:nth-child(6),:nth-child(10)),#aiBody td:is(:nth-child(3),:nth-child(6),:nth-child(10)){display:none}
+.home table.ai td.num{white-space:nowrap}
+.more{display:block;width:100%;padding:10px;font-size:var(--fs-1);color:var(--ink-2);border-top:1px solid var(--line)}
 .more:hover{color:var(--ink);background:var(--fill)}
-.rd-ctl{flex-wrap:wrap}
-.radar svg{width:100%;height:auto}
-@media (max-width:1000px){
-  .hero,.rgrid{grid-template-columns:minmax(0,1fr)}.rgrid .left{border-right:0;border-bottom:1px solid var(--line)}.zones{flex-wrap:wrap}
-  .zones div{min-width:0}
-  #tabs{flex-wrap:wrap}#tabs .meta{width:100%;padding:8px 12px 8px}
+#track{background:var(--card);border-bottom:1px solid var(--line-2)}
+#track summary{padding:10px var(--space);cursor:pointer;font-size:var(--fs-1);color:var(--ink-2)}
+@media(max-width:1240px){.market{grid-template-columns:300px minmax(0,1fr)}.market .news{grid-column:1/-1;border-left:0!important;border-top:1px solid var(--line-2)}}
+@media(max-width:1000px){.scores{grid-template-columns:minmax(0,1fr)}.scores > div + div{border-left:0;border-top:1px solid var(--line-2)}}
+@media(max-width:760px){
+  .market{grid-template-columns:minmax(0,1fr)}.band > div + div{border-left:0;border-top:1px solid var(--line-2)}
+  .market .ix{order:-1}.market .ix + .news{order:0}
+  .q{height:40px}.sec{height:32px}.nw{padding-block:9px}.pick1 button{padding-block:9px}
+  #ixChart{height:200px}
 }
+@media(max-width:420px){.two > div .q{grid-template-columns:minmax(0,1fr) 64px;padding-inline:12px}.two .q span:last-child{display:none}}
 </style>
 </head>
 <body class="dashboard">
 <header class="top"><div class="wrap">
-  <div class="brand"><span aria-hidden="true">✢</span><b>Delta Desk</b><span class="tag">HOME · AI RADAR</span></div>
+  <div class="brand"><span aria-hidden="true">✢</span><b>Delta Desk</b><span class="tag">HOME</span></div>
   <nav class="nav"><a href="/" aria-current="page">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/quant">Quant</a><a href="/screener">Screener</a><a href="/technical">Technical</a><a href="/sniper">Sniper</a></nav>
   <div class="status">
     <span class="clock num" id="clock">—</span>
   </div>
 </div></header>
 
-<main class="wrap">
-<div class="ticker" id="ticker"><span class="src" id="tickerSrc">loading indices…</span></div>
+<main class="wrap home">
+<div class="ticker" id="ticker"><span class="src">loading indices…</span></div>
 
-<section class="hero">
-  <div class="left">
-    <h1>Market radar</h1>
-    <p>Compare index stocks by sector and momentum score.</p>
-    <small class="muted">Rules model v0. LLM agents do not set these scores. Not investment advice.</small>
+<section class="band market" aria-label="Market now">
+  <div class="mine">
+    <div class="hd"><h2 id="wlName">Watchlist</h2></div>
+    <div id="wl"><p class="none">loading…</p></div>
+    <div class="sub">World</div>
+    <div id="world"></div>
+  </div>
+  <div class="ix">
+    <div class="hd"><h1 hidden>Market</h1><span class="pick1" id="ixTabs" role="group" aria-label="Index"><button data-ix="NIFTY50" aria-pressed="true">NIFTY 50</button><button data-ix="BANKNIFTY" aria-pressed="false">BANK NIFTY</button><button data-ix="SENSEX" aria-pressed="false">SENSEX</button></span>
+      <span class="pick1 sm end" id="range" role="group" aria-label="Chart range"><button data-r="1d" aria-pressed="true">1D</button><button data-r="5d" aria-pressed="false">5D</button><button data-r="1mo" aria-pressed="false">1M</button><button data-r="3mo" aria-pressed="false">3M</button><button data-r="1y" aria-pressed="false">1Y</button></span></div>
+    <div class="ixq"><a class="num" id="ixLtp" href="/analysis#NIFTY50/3m" title="Open the index page">—</a><span class="num" id="ixChg"></span><span class="num" id="ixHl"></span></div>
+    <div id="ixChart"></div>
+    <div class="breadth"><span class="up num" id="adv">—</span><i><u id="advBar" style="width:50%"></u></i><span class="dn num" id="dec">—</span></div>
+    <div class="two"><div><div class="sub">Gainers</div><div id="gain"></div></div><div><div class="sub">Losers</div><div id="lose"></div></div></div>
+    <div class="sub" title="Average move of the index stocks in each sector, weighted by index weight">Sectors</div>
+    <div class="two" id="sectors"></div>
+  </div>
+  <div class="news">
+    <div class="hd"><h2>News</h2><a class="end" href="/news">All news</a></div>
+    <div id="news"><p class="none">loading…</p></div>
+  </div>
+</section>
+
+<section class="band scores" aria-label="AI scores">
+  <div>
+    <div class="hd"><h2 title="Rules model v0: momentum, trend quality and drawdown. LLM agents do not set these scores.">AI scores</h2><span class="meta" id="rdMeta">—</span>
+      <span class="pick1 sm end" id="rdMode" role="group" aria-label="Term"><button data-mode="short" aria-pressed="true" title="3-month momentum on daily closes">Short term</button><button data-mode="long" aria-pressed="false" title="Longer momentum with company accounts">Long term</button></span></div>
+    <div class="radar" id="rdBox"><svg id="rdSvg" viewBox="-130 0 940 680" role="img" aria-label="Stocks placed by AI score: 10 at the centre, 1 at the rim, one slice per sector"></svg><div class="tip" id="rdTip"></div></div>
+    <div class="rd-ctl"><button id="rdPlay">▶ replay 5 sessions</button><input id="rdScrub" type="range" min="0" max="4" value="4" aria-label="Session"><span id="rdDay" class="num">—</span></div>
+    <div class="rd-ctl"><div class="rd-legend"><span><i class="g"></i>7–10 · <b class="num" id="zBuy">—</b></span><span><i class="a"></i>4–6 · <b class="num" id="zHold">—</b></span><span><i class="r"></i>1–3 · <b class="num" id="zSell">—</b></span><span><i class="w"></i>size = index weight</span></div></div>
   </div>
   <div>
-    <div class="sentiment">Market sentiment for <span id="zoneIdx">NIFTY 50</span> today</div>
-    <div class="zones">
-      <div class="g" title="Score 7–10"><b class="num" id="zBuy">—</b><span>buy zone<small>score 7–10</small></span></div>
-      <div class="a" title="Score 4–6"><b class="num" id="zHold">—</b><span>hold · no trade<small>score 4–6</small></span></div>
-      <div class="r" title="Score 1–3"><b class="num" id="zSell">—</b><span>sell zone<small>score 1–3</small></span></div>
-    </div>
-    <div class="asof" id="asof">—</div>
-  </div>
-</section>
-
-<section id="radar">
-  <div class="tabs" id="tabs">
-    <button data-ix="NIFTY50" aria-pressed="true"><svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>NIFTY 50</button><button data-ix="BANKNIFTY">BANK NIFTY</button><button data-ix="SENSEX">SENSEX</button>
-    <span class="meta" id="rdMeta">—</span>
-  </div>
-  <div class="rgrid">
-    <div class="left">
-      <div class="radar" id="rdBox"><svg id="rdSvg" viewBox="-130 0 940 680" role="img" aria-label="Stocks placed by AI score: 10 at the centre, 1 at the rim; spokes are sectors"></svg><div class="tip" id="rdTip"></div></div>
-      <div class="rd-ctl"><span class="seg" id="rdMode"><button data-mode="short" aria-pressed="true">Short term (technical)</button><button data-mode="long">Long term (+ fundamentals)</button></span><button id="rdPlay">▶ replay 5 sessions</button><input id="rdScrub" type="range" min="0" max="4" value="4"><span id="rdDay" class="num">—</span></div>
-      <div class="rd-ctl"><div class="rd-legend"><span><i class="g"></i>7–10 buy zone</span><span><i class="a"></i>4–6 hold · no trade</span><span><i class="r"></i>1–3 sell zone</span><span><i class="w"></i>size = index weight</span></div></div>
-    </div>
-    <div class="side">
-      <h3>In the buy zone now</h3>
-      <div id="rdPicks"></div>
-      <div class="block"><h3>Breadth today</h3><div id="breadth" class="muted">—</div></div>
-    </div>
-  </div>
-</section>
-
-<section id="ranking">
-  <div class="sec-head"><h2>Top 10 in <span id="rkIdx">NIFTY 50</span></h2><span class="meta" id="aiMeta">—</span></div>
-  <div class="tbl-wrap"><table class="ai">
+    <div class="hd"><h2>Highest scores</h2><span class="meta end" id="aiMeta">—</span></div>
+    <div class="rec" id="rec" title="How often past scores were followed by a higher price">checking the record…</div>
+    <div class="tbl-wrap"><table class="ai">
     <thead id="aiHead"><tr><th class="num">Rank</th><th>Company</th><th>Sector</th><th class="num"><button data-k="win_rate" title="How often the called direction was right ten sessions later, over the last three months.">Win rate · 10d</button></th><th class="num"><button data-k="score" data-dir="desc" title="1 to 10 from momentum over 3 months, 1 month and 2 weeks, trend quality and drawdown. Rules model v0.">AI score</button></th><th class="num"><button data-k="forecast_3m" title="A momentum-continuation estimate to compare stocks, not a promise.">Forecast 3M</button></th><th class="num"><button data-k="ret_3m">Past 3M</button></th><th>Chart 3M</th><th class="num"><button data-k="risk" title="1 to 10 from volatility; 10 is the calmest.">Low risk</button></th><th class="num"><button data-k="weight">Weight %</button></th></tr></thead>
     <tbody id="aiBody"></tbody>
-  </table></div>
-  <button class="more" id="more">show all</button>
+    </table></div>
+    <button class="more" id="more">Show all</button>
+  </div>
 </section>
 
-<section id="track">
-  <div class="sec-head"><h2>AI track record for <span id="trIdx">NIFTY 50</span></h2><span class="meta" id="trMeta">—</span></div>
-  <div class="tbl-wrap"><table class="track">
-    <thead id="trHead"><tr><th>zone</th><th class="num">windows</th><th class="num">higher after 5 sessions</th><th class="num">avg move · 5</th><th class="num">higher after 20 sessions</th><th class="num">avg move · 20</th></tr></thead>
-    <tbody id="trBody"><tr><td colspan="6" class="muted">scoring every past bar…</td></tr></tbody>
-  </table></div>
-  <div class="track-line" id="trLine"></div>
-</section>
-
+<details id="track">
+  <summary>Full track record · <span id="trMeta">—</span></summary>
+  <div class="tbl-wrap"><table class="track"><thead id="trHead"></thead><tbody id="trBody"><tr><td class="muted">scoring every past bar…</td></tr></tbody></table></div>
+</details>
 </main>
-<footer><div class="wrap"><div id="foot"><b>Delta Desk</b> AI radar. Quotes and history from the configured source. Nothing here is investment advice.</div><div>DD.HOME.0S2</div></div></footer>
+<footer><div class="wrap"></div></footer>
 
+<script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
 <script src="/static/js/common.js"></script>
 <script src="/static/js/ui.js"></script>
 <script src="/static/js/nav.js"></script>
 <script src="/static/js/ai.js"></script>
-<script>
-(function(){
-  var $=function(s){return document.querySelector(s)},fmt=DDAI.fmt,pct=DDAI.pct,cls=DDAI.cls,esc=DDAI.esc,get=DDAI.get;
-  var p=DD.pad;
-  DD.boot();
-
-  var index='NIFTY50',limit=10,mode='short',names={NIFTY50:'NIFTY 50',BANKNIFTY:'BANK NIFTY',SENSEX:'SENSEX'};
-  function zones(f){var b=0,h=0,s=0;f.points.forEach(function(q){if(q.score>=7)b++;else if(q.score>=4)h++;else s++});
-    $('#zBuy').textContent=b;$('#zHold').textContent=h;$('#zSell').textContent=s;$('#zoneIdx').textContent=names[index]}
-  var radar=DDAI.radar({svg:'rdSvg',box:'rdBox',tip:'rdTip',play:'rdPlay',scrub:'rdScrub',day:'rdDay',meta:'rdMeta',picks:'rdPicks',index:index,days:5,trails:true,
-    onFrame:function(f,i,d){zones(f);$('#asof').textContent='as of '+(f.asof||'—')+(i===d.frames.length-1?' · latest session':' · replaying session '+(i+1)+' of '+d.frames.length)+' · history: '+d.source}});
-  var rank=DDAI.ranking({head:'aiHead',body:'aiBody',meta:'aiMeta',index:index,limit:limit});
-  var track=DDAI.track({head:'trHead',body:'trBody',meta:'trMeta',headline:'trLine',index:index});
-  function loadAll(){$('#rkIdx').textContent=names[index];$('#trIdx').textContent=names[index];radar.load(index,mode);rank.load(index,limit,mode);track.load(index,mode);breadth()}
-  $('#rdMode').addEventListener('click',function(e){var b=e.target.closest('button[data-mode]');if(!b)return;mode=b.dataset.mode;Array.prototype.forEach.call(document.querySelectorAll('#rdMode button'),function(x){x.setAttribute('aria-pressed',String(x===b))});loadAll()});
-  $('#tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-ix]');if(!b)return;index=b.dataset.ix;
-    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(x){x.setAttribute('aria-pressed',String(x===b))});loadAll()});
-  $('#more').addEventListener('click',function(){limit=limit===10?1000:10;this.textContent=limit===10?'show all':'show top 10';rank.load(index,limit,mode)});
-  function breadth(){get('/markets/index/'+index).then(function(d){var b=d.breadth;
-    $('#breadth').innerHTML='<span class="up">'+b.advances+' advancing</span> · <span class="dn">'+b.declines+' declining</span> · '+b.unchanged+' flat'+(d.quote?'<br><span class="muted">'+names[index]+' '+fmt(d.quote.ltp)+' · '+pct(d.quote.change_pct)+'</span>':'')}).catch(function(){})}
-  var order=['NIFTY50','BANKNIFTY','FINNIFTY','NIFTYNEXT50','SENSEX','INDIAVIX'];
-  function ticker(){get('/markets/indices').then(function(list){var by={};list.forEach(function(ix){by[ix.code]=ix});
-    $('#ticker').innerHTML=order.map(function(c){var ix=by[c];if(!ix)return '';var q=ix.quote;
-      return '<a href="/analysis#'+esc(c)+'/3m" title="analyse: '+esc(ix.name)+'"><span class="n">'+esc(ix.name)+'</span><span class="v num">'+(q?fmt(q.ltp):'—')+'</span><span class="c num '+(q?cls(q.change_pct):'')+'">'+(q?pct(q.change_pct):'no data')+'</span></a>'}).join('')+'<span class="src" id="tickerSrc">'+esc(window.__srcNote||'')+'</span>';
-    }).catch(function(){})}
-  get('/markets/source').then(function(s){var lbl=s.name+(s.delay_min?' · '+s.delay_min+' min delayed':' · live');window.__srcNote=lbl;
-    if(s.note)$('#foot').innerHTML='<b>Delta Desk</b> · AI radar · '+esc(s.note)+'. Nothing here is investment advice.';ticker()}).catch(ticker);
-  setInterval(function(){if(!document.hidden)ticker()},5000);
-  loadAll();
-})();
-</script>
+<script src="/static/js/home.js"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ new shared thing, add it to `design.css` and use it from every page.
 
 | route | file | nav label |
 |---|---|---|
-| `/` | `web/pages/home.html` | Home (the AI radar and ranking; never call it "radar" in the nav) |
+| `/` | `web/pages/home.html` | Home (market first: watchlist and world, index chart with movers and sectors, news; then the AI scores, always with their track record beside them) |
 | `/watchlist` | `web/pages/watchlist.html` | Watchlist |
 | `/heatmap` | `web/pages/heatmap.html` | Heatmap |
 | `/news` | `web/pages/news.html` | News: a full-width log, one line per story (time, source code, impact, headline, stock codes); a story opens under its own line, no side panel |
@@ -23,7 +23,7 @@ new shared thing, add it to `design.css` and use it from every page.
 | `/sniper` | `web/pages/sniper.html` | Sniper: the trading terminal on the site theme like every other page (no page-scoped colours; the chart reads theme tokens); pipeline canvas on top (palette of monitor agents → `.node.mon` → `.node.gate` → `.node.ord`, SVG edges coloured by vote), then a live candle chart (overlays opt-in) and the Blotter: one dense table of timestamped BUY / SELL calls and fills, newest first |
 
 Navigation is seven text links in the header (Home · Heatmap · News · Quant · Screener · Technical · Sniper), the current one underlined in accent. Watchlist is parked since 25 Nov 2026 (served at `/watchlist`, no nav link). Agents was merged into Research; IPO, Forex, Global and Investors were deleted.
-The header is a filled band (`--head`, dark ink on the light themes, near-black on the dark ones) with its own text tokens (`--head-ink`, `--head-ink-2`, `--head-line`); the accent pink marks the current page and the single call to action, the "Join beta" pill. Nothing else in the header is filled. The nav is the same seven links on every page, in this order: Home, Heatmap, News, Quant, Screener, Technical, Sniper; a test checks every page carries exactly these and none of the parked ones. Keep the right side to the minimum: the search button (opens the palette, Ctrl K or `/`), clock, theme, nothing else. Under 760 px the text nav hides and nav.js injects a five-item bottom bar (Home, Research, Search, News, More). The index ticker is sticky under the header. Section headings carry no numbers. No page tag beside the brand (the nav shows where you are), no mode toggles. Section anchors go in the page body (tabs, `.sec-head`), not in the nav.
+The header is a filled band (`--head`, dark ink on the light themes, near-black on the dark ones) with its own text tokens (`--head-ink`, `--head-ink-2`, `--head-line`); the accent pink marks the current page only. Nothing else in the header is filled. The nav is the same seven links on every page, in this order: Home, Heatmap, News, Quant, Screener, Technical, Sniper; a test checks every page carries exactly these and none of the parked ones. Keep the right side to the minimum: the search button (opens the palette, Ctrl K or `/`), clock, theme, nothing else. Under 760 px the text nav hides and nav.js injects a five-item bottom bar (Home, Research, Search, News, More). The index ticker is sticky under the header. Section headings carry no numbers. No page tag beside the brand (the nav shows where you are), no mode toggles. Section anchors go in the page body (tabs, `.sec-head`), not in the nav.
 
 ## Tokens (from `design.css`)
 
@@ -45,7 +45,7 @@ The header is a filled band (`--head`, dark ink on the light themes, near-black 
 2. `.nav` text links (Home · News · IPO · Agents · Sniper),
 3. `.status` borderless items: theme select (injected by nav.js), clock; the Sniper page adds the `.kill` button. The data source is shown in the ticker strip, not the header.
 
-Less is the rule (18 Nov 2026): a page is one idea with the fewest sections that carry it. Home is the hero line, the sentiment boxes, the radar with its picks and breadth, the top 10, the track record and one explanatory note. Add a section only when it brings data the page does not already show.
+Less is the rule: a page is one idea with the fewest sections that carry it. Add a section only when it brings data the page does not already show.
 
 The watchlist rail (`static/watchlist.*`) is not on any page for now; the watchlist lives as a view on Markets.
 
@@ -62,7 +62,7 @@ Below the header, `.ticker` is the index strip (NIFTY 50, BANK, FIN SERVICE, NEX
 
 ## Page skeleton
 
-Every page is a standalone file in `web/pages/` that links `/static/css/design.css`, then loads `/static/js/common.js` (the `DD` helpers: formatting, fetch, clock, colour-safe toggle, ticker), `/static/js/ui.js` (logos) and `/static/js/nav.js` (theme, beta pill, legal footer). Page scripts start with `DD.boot()` and `DD.ticker({...})`, then their own code. No page re-implements these.
+Every page is a standalone file in `web/pages/` that links `/static/css/design.css`, then loads `/static/js/common.js` (the `DD` helpers: formatting, fetch, clock, colour-safe toggle, ticker), `/static/js/ui.js` (logos) and `/static/js/nav.js` (theme, legal footer). Page scripts start with `DD.boot()` and `DD.ticker({...})`, then their own code. No page re-implements these.
 
 ## Actions and feedback
 
@@ -100,7 +100,7 @@ validated. Shared marks live in `web/static/css/ai.css` / `web/static/js/ai.js`:
 ## Copy
 
 * Copy speaks in the product's terms: "LLM agents", "AI agent", "council", "radar", "sniper"; heroes are two lines at most. Sentence case, short labels, no exclamation marks. Numbers are Indian-formatted (`en-IN`), rupees with ₹.
-* Every page's `<footer>` is replaced by `web/static/js/nav.js` with the one-line footer (brand, "paper trading only. Nothing here is investment advice.", four links); the full legal text lives only on `/legal`. One theme everywhere: no page defines its own colours. Leave an empty `<footer><div class="wrap"></div></footer>` in new pages. The header gets a "Join beta" pill the same way. Every page still ends with "Nothing here is investment advice." Anything modelled or sampled is tagged
+* Every page's `<footer>` is replaced by `web/static/js/nav.js` with the one-line footer (brand, "paper trading only. Nothing here is investment advice.", four links); the full legal text lives only on `/legal`. One theme everywhere: no page defines its own colours. Leave an empty `<footer><div class="wrap"></div></footer>` in new pages. Every page still ends with "Nothing here is investment advice." Anything modelled or sampled is tagged
   `example data`, `computed`, `delayed` or `rules model v0` in the UI.
 
 ## Checklist before committing a page change

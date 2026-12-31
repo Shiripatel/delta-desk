@@ -68,5 +68,6 @@ def test_route_and_page():
 
 
 def test_synthetic_minutes_reach_the_previous_day():
-    bars = SyntheticBars().bars_for("RELIANCE", "5d", "1m")   # else no pivots later in the day
-    assert bars[-1].ts - bars[0].ts > 86400
+    for rng_, itv, _, _ in TFS.values():                      # else no pivots later in the day
+        bars = SyntheticBars().bars_for("RELIANCE", rng_, itv)
+        assert bars[-1].ts - bars[0].ts > 86400, itv

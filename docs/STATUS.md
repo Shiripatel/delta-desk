@@ -1,6 +1,13 @@
 # Delta Desk handoff
 
-## 31 December 2026 (latest): one type rule, a new stock page, Kite prices
+## 31 December 2026 (latest): Home shows the market first
+
+* **Home** (`web/pages/home.html`, `web/static/js/home.js`): watchlist and world prices | index chart, breadth, gainers, losers, sectors | news. Below it, the AI scores: radar beside the top 10. The index tabs drive everything except the left list and the news.
+* **AI scores moved down on purpose.** On NIFTY 50, short term, stocks scoring 7-10 were higher 20 sessions later 39 % of the time, 1-3 were 59 %, all stocks about 49 %. The record is now printed above the table, and the "buy zone" wording is gone from Home. The scoring rule itself is unchanged and needs a review.
+* "Join beta" is gone from the header on every page. `/beta` still works from the footer.
+* A headline on Home opens that story on `/news#<id>`.
+
+## 31 December 2026: one type rule, a new stock page, Kite prices
 
 * **Type and colour**: one font (Inter, self-hosted), four sizes (12 labels, 13 data and body, 14 section titles, 18 page title and key figure), weights 400/500/600, near-black text and one grey. Green and red only mean up and down. The rule is in the design skill.
 * **Dense layout**: 12-16 px gutters, no page max-width, two panes with grouping on Technical and the stock page.

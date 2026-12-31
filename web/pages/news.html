@@ -133,7 +133,7 @@ main > section{border:0}
   function url(){var q=[];var syms=symbolsParam();if(syms.length)q.push('symbols='+encodeURIComponent(syms.join(',')));if(state.impact)q.push('impact='+state.impact);q.push('limit=200');return '/news/feed?'+q.join('&')}
   function reload(){
     state.selected=null;
-    state.seen={};var endpoint=url();get(endpoint).then(function(d){if(url()===endpoint)render(d,true)}).catch(function(e){$('#liveMeta').textContent='failed: '+e})}
+    state.seen={};var endpoint=url();get(endpoint).then(function(d){if(url()!==endpoint)return;render(d,true);var id=location.hash.slice(1);if(id&&rowOf(id)){history.replaceState(null,'','/news');select(id)}}).catch(function(e){$('#liveMeta').textContent='failed: '+e})}
   function poll(){if(document.hidden)return;var endpoint=url();get(endpoint).then(function(d){if(url()===endpoint)render(d,false)}).catch(function(){})}
   $('#impSeg').addEventListener('click',function(e){var b=e.target.closest('button[data-imp]');if(!b)return;state.impact=b.dataset.imp;$$('#impSeg button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});reload()});
   $('#scope').addEventListener('click',function(e){var b=e.target.closest('button[data-scope]');if(!b)return;state.scope=b.dataset.scope;$$('#scope button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});

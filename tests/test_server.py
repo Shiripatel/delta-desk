@@ -33,7 +33,7 @@ def _client():
 def test_pages_and_assets():
     with _client() as c:
         home = c.get("/").text
-        assert "LLM agents" in home and 'id="rdSvg"' in home and 'id="aiBody"' in home and "/static/js/ai.js" in home
+        assert "Join beta" not in home + c.get("/static/js/nav.js").text and 'id="rdSvg"' in home and 'id="aiBody"' in home and "/static/js/ai.js" in home and "/static/js/home.js" in home  # noqa: E501
         for path, marker in (("/news", 'id="flow"'), ("/technical", "lightweight-charts"), ("/static/vendor/lightweight-charts.standalone.production.js", "createChart")):  # noqa: E501
             assert marker in c.get(path).text, path
         assert 'href="/news">News</a>' in home and 'href="/sniper">Sniper</a>' in home
@@ -124,7 +124,7 @@ def test_pages_and_assets():
         assert c.post("/sniper/config", json={"monitors": ["volume", "ma_vwap", "rsi", "trend"]}).status_code == 200
         cn = c.get("/markets/council?symbol=HDFCBANK&horizon=1h").json()
         assert len(cn["agents"]) == 10 and cn["verdict"]["stance"] in ("buy", "hold", "sell")
-        assert 'data-ix="SENSEX"' in home and "limit=10" in home and 'data-ix=""' not in home
+        assert 'data-ix="SENSEX"' in home and "limit=10" in c.get("/static/js/home.js").text and 'data-ix=""' not in home
         assert len(c.get("/markets/indicators").json()) == 18
         for path in ("/static/js/ai.js", "/static/css/ai.css", "/static/css/design.css", "/static/js/nav.js", "/static/js/common.js", "/static/js/ui.js"):  # noqa: E501
             assert c.get(path).status_code == 200, path
@@ -184,5 +184,5 @@ def test_track_record_endpoint_and_home_section():
         assert set(t["base"]) == {"5", "20"} and "rate" in t["hit"]["20"] and t["headline"] and t["note"].endswith("Not investment advice.")
         assert c.get("/markets/track?index=BANKNIFTY&mode=long").json()["unit"] == "weeks"
         home = c.get("/").text
-        assert 'id="trBody"' in home and 'id="trLine"' in home and "track record" in home
-        assert "DDAI.track(" in home and "track:track" in c.get("/static/js/ai.js").text and ".zdot" in c.get("/static/css/ai.css").text
+        assert 'id="trBody"' in home and 'id="rec"' in home and "track record" in home
+        assert "DDAI.track(" in c.get("/static/js/home.js").text and "track:track" in c.get("/static/js/ai.js").text and ".zdot" in c.get("/static/css/ai.css").text

@@ -26,7 +26,6 @@ table.ai th button[data-dir="asc"]::after{content:" ↑"}
 .radar .spoke{stroke:var(--line);stroke-width:1}
 .radar text{fill:var(--ink-3)}
 .radar .lbl{fill:var(--ink)}
-.radar .zone{fill:var(--ink-3)}
 .radar .trail{fill:none;stroke:var(--ink-3);stroke-width:1;opacity:.35;stroke-dasharray:2 2}
 .radar .pt{transition:transform .7s cubic-bezier(.4,0,.2,1);cursor:pointer}
 .radar .pt circle{stroke:var(--bg);stroke-width:1.5}

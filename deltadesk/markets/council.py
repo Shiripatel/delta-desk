@@ -73,8 +73,11 @@ class SyntheticBars:
     name = "synthetic"
 
     def bars_for(self, symbol: str, rng_: str, itv: str) -> list[Bar]:
-        n = 1500 if itv == "1m" else {"1d": 75, "5d": 125, "1mo": 150, "3mo": 65, "6mo": 125, "1y": 250}.get(rng_, 160)
-        return self._gen(symbol, f"{rng_}:{itv}", STEP.get(itv, 86400), n)
+        n = {"1d": 75, "5d": 125, "1mo": 150, "3mo": 65, "6mo": 125, "1y": 250}.get(rng_, 160)
+        step = STEP.get(itv, 86400)
+        if rng_ != "1d":
+            n = max(n, 90000 // step)       # 25 hours: always reaches the day before, whatever the time
+        return self._gen(symbol, f"{rng_}:{itv}", step, n)
 
     def bars(self, symbol: str, horizon: str) -> list[Bar]:
         return self._gen(symbol, horizon, {"15m": 900, "1h": 3600, "1d": 86400, "1w": 86400, "1mo": 7 * 86400, "3mo": 7 * 86400}.get(horizon, 30 * 86400), 160)  # noqa: E501
