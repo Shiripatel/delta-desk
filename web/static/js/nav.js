@@ -69,7 +69,7 @@
     bar.innerHTML='<a href="/"'+cur('/')+'>'+ICON.home+'Home</a><a href="/quant"'+cur('/quant')+'>'+ICON.star+'Quant</a><button type="button" id="ddBottomSearch">'+ICON.search+'Search</button><a href="/news"'+cur('/news')+'>'+ICON.news+'News</a><button type="button" id="ddMore">'+ICON.more+'More</button>';
     document.body.appendChild(bar);bar.querySelector('#ddBottomSearch').addEventListener('click',open);
     var bg=document.createElement('div');bg.className='sheet-bg';var sh=document.createElement('div');sh.className='sheet';sh.id='morePanel';sh.setAttribute('role','navigation');sh.setAttribute('aria-label','More pages');
-    sh.innerHTML=[['/screener','Screener'],['/heatmap','Heatmap'],['/sniper','Sniper'],['/beta','Beta & alerts'],['/legal','Legal']].map(function(x){return '<a href="'+x[0]+'"'+cur(x[0])+'>'+x[1]+'</a>'}).join('');
+    sh.innerHTML=[['/screener','Screener'],['/technical','Technical'],['/heatmap','Heatmap'],['/sniper','Sniper'],['/beta','Beta & alerts'],['/legal','Legal']].map(function(x){return '<a href="'+x[0]+'"'+cur(x[0])+'>'+x[1]+'</a>'}).join('');
     var more=bar.querySelector('#ddMore');
     more.setAttribute('aria-controls','morePanel');more.setAttribute('aria-expanded','false');
     if(sh.querySelector('[aria-current]'))more.classList.add('selected');

@@ -355,6 +355,9 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:16px;padding:20px 2
   .dashboard .status{gap:12px}
 }
 @media(min-width:1001px) and (max-width:1190px){
+  .dashboard .top .wrap{gap:16px}
+  .dashboard .nav{gap:12px}
+  .dashboard .nav a{font-size:var(--fs-2)}
   .dashboard .status .clock,.dashboard .sbtn kbd{display:none}
 }
 @media(max-width:760px){

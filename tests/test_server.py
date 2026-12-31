@@ -85,7 +85,7 @@ def test_pages_and_assets():
         for page in ("/", "/news", "/quant", "/screener", "/sniper", "/watchlist", "/analysis", "/technical", "/beta", "/legal", "/heatmap"):  # noqa: E501
             body = c.get(page).text
             nav = body[body.index('<nav class="nav">'):body.index("</nav>")]
-            for h in ("/", "/heatmap", "/news", "/quant", "/screener", "/sniper"):
+            for h in ("/", "/heatmap", "/news", "/quant", "/screener", "/technical", "/sniper"):
                 assert 'href="' + h + '"' in nav, (page, h)
             for h in ("/watchlist", "/desk", "/ipo", "/forex", "/global", "/investors"):   # parked, merged or deleted: out of the nav
                 assert 'href="' + h + '"' not in nav, (page, h)

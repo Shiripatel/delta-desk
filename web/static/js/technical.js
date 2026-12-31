@@ -162,7 +162,10 @@
   function foMark(){
     $('foList').querySelectorAll('a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.s===state.symbol));
     const cur=$('foList').querySelector('[aria-current]');
-    if(cur&&innerWidth>1000)cur.scrollIntoView({block:'nearest'});
+    if(cur&&innerWidth>1000){   // scroll the list only, never the page
+      var box=$('foList'),b=box.getBoundingClientRect(),r=cur.getBoundingClientRect();
+      if(r.top<b.top)box.scrollTop-=b.top-r.top;else if(r.bottom>b.bottom)box.scrollTop+=r.bottom-b.bottom;
+    }
   }
   $('foFilter').oninput=foPaint;
   $('foList').onclick=e=>{
