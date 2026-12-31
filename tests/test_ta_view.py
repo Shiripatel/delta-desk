@@ -1,5 +1,6 @@
 """One-page technical view: resampling, pivots from the last completed session, candlestick patterns, factors, route."""
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 from deltadesk.markets.service import MarketsService
 from deltadesk.markets.ta_view import TFS, factors, levels, patterns, resample, view
@@ -44,7 +45,12 @@ def test_patterns_find_marubozu_and_engulfing():
     assert patterns(flat)[0]["name"] == "Marubozu"
 
 
-def test_factors_and_view_on_every_timeframe():
+def test_factors_and_view_on_every_timeframe(monkeypatch):
+    # The 600 one-minute synthetic bars must span a completed IST session.
+    # Fix both clocks locally so this assertion does not depend on CI's run time.
+    clock = SimpleNamespace(time=lambda: IST_0915)
+    monkeypatch.setattr("deltadesk.markets.council.time", clock)
+    monkeypatch.setattr("deltadesk.markets.ta_view.time", clock)
     m = MarketsService()
     for tf in TFS:
         d = view(m, "RELIANCE", tf)
