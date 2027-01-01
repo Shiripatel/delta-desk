@@ -3,15 +3,15 @@
    DDStocks.mount({tab, open(symbol), quote(q)}) -> {show(symbol, name, lot)} */
 window.DDStocks=(function(){
   const $=id=>document.getElementById(id),esc=DD.esc,fmt=DD.fmt;
-  const TABS=[['overview','Overview'],['technical','Technical'],['financials','Financials'],['statistics','Statistics'],['dividends','Dividends'],['history','History'],['profile','Profile']];
+  const TABS=[['overview','Overview'],['technical','Technical'],['oi','OI'],['financials','Financials'],['statistics','Statistics'],['dividends','Dividends'],['history','History'],['profile','Profile']];
   const tone=n=>n>0?'up':n<0?'dn':'';
-  const url=(s,tab)=>tab==='technical'?'/technical?s='+encodeURIComponent(s):'/analysis#'+encodeURIComponent(s)+'/3m/'+tab;
+  const url=(s,tab)=>tab==='technical'||tab==='oi'?'/'+tab+'?s='+encodeURIComponent(s):'/analysis#'+encodeURIComponent(s)+'/3m/'+tab;
   function mount(o){
     let fo=[],px={},current='',asking=false,scrolling;
     const list=$('foList'),box=$('foFilter');
     $('foMeta').textContent='Loading…';
     const cells=s=>{const q=px[s]&&px[s].ltp!=null?px[s]:null;return '<span class="num c '+(q?tone(q.change_pct):'')+'">'+(q?DD.pct(q.change_pct):'')+'</span><span class="num">'+(q?fmt(q.ltp):'')+'</span>'};
-    const line=s=>'<a href="'+esc(url(s.symbol,o.tab==='technical'?'technical':'overview'))+'" data-s="'+esc(s.symbol)+'" title="'+esc(s.name)+' · lot '+s.lot+'"'+
+    const line=s=>'<a href="'+esc(url(s.symbol,o.tab==='technical'||o.tab==='oi'?o.tab:'overview'))+'" data-s="'+esc(s.symbol)+'" title="'+esc(s.name)+' · lot '+s.lot+'"'+
       (s.symbol===current?' aria-current="true"':'')+'><b>'+esc(s.symbol)+'</b>'+cells(s.symbol)+'</a>';
     const typed=()=>box.value.trim().toUpperCase();
     const found=q=>fo.filter(s=>s.symbol.includes(q)||s.name.toUpperCase().includes(q)).sort((a,b)=>b.symbol.startsWith(q)-a.symbol.startsWith(q));

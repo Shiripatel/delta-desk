@@ -30,7 +30,7 @@ PAGES = WEB / "pages"
 PAGE_ROUTES = {"/": "home.html", "/watchlist": "watchlist.html", "/heatmap": "heatmap.html", "/news": "news.html",
                "/sniper": "sniper.html",
                "/quant": "quant.html", "/quant/compare": "compare.html", "/screener": "screener.html",
-               "/analysis": "analysis.html", "/technical": "technical.html", "/beta": "beta.html", "/legal": "legal.html"}
+               "/analysis": "analysis.html", "/technical": "technical.html", "/oi": "oi.html", "/beta": "beta.html", "/legal": "legal.html"}
 
 
 class AgentChatIn(BaseModel):
@@ -521,6 +521,21 @@ def create_app(pipeline: Pipeline, cycles: int | None = None, markets: MarketsSe
     @app.get("/markets/fo")
     async def m_fo():
         return JSONResponse(await asyncio.to_thread(markets.fo_list))
+
+    @app.get("/markets/oi/{symbol}")
+    async def m_oi(symbol: str, expiry: str | None = None):
+        try:
+            return JSONResponse(await asyncio.to_thread(markets.oi_view, symbol, expiry))
+        except (OSError, ValueError, KeyError) as e:
+            return JSONResponse({"symbol": symbol.upper(), "error": f"OI source not reachable ({type(e).__name__})", "strikes": []}, 502)
+
+    @app.get("/markets/oi/{symbol}/strike")
+    async def m_oi_strike(symbol: str, expiry: str, strike: float, side: str = "CE"):
+        try:
+            d = await asyncio.to_thread(markets.oi.strike, symbol, expiry, strike, side)
+        except (OSError, ValueError, KeyError) as e:
+            return JSONResponse({"error": f"OI source not reachable ({type(e).__name__})"}, 502)
+        return JSONResponse(d or {"error": "No such contract"}, 200 if d else 404)
 
     @app.get("/markets/quotes")
     async def m_quotes(symbols: str = ""):

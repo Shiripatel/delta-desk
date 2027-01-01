@@ -1,6 +1,14 @@
 # Delta Desk handoff
 
-## 31 December 2026 (latest): Home shows the market first
+## 2 January 2027 (latest): Open interest
+
+* **`/oi?s=SYMBOL&e=EXPIRY&k=STRIKE&side=CE`**, in the menu as OI and as a tab on every stock: futures by day with the price and OI reading, calls and puts by strike with five sessions of change, and one contract followed in 30-minute steps.
+* **Data is real and needs no login**: `deltadesk/markets/oi.py` reads Upstox's public instrument master and candle history, which carries OI. Cached 3 minutes in market hours. Today's candle comes from the intraday service; that path is tested offline only, so check it on the next trading day.
+* Futures add up three expiries. Days up to the last monthly expiry (the last Tuesday) read "Rollover", because the expired month is no longer listed.
+* Option readings use the option's own price, which also falls with time. Near expiry most strikes read "Short buildup" for that reason.
+* Not done: a scan of all 224 stocks by buildup, and a record of what happened after each reading. Do the record before treating any reading as a signal. The put/call ratio on Sniper still uses synthetic data.
+
+## 31 December 2026: Home shows the market first
 
 * **Home** (`web/pages/home.html`, `web/static/js/home.js`): watchlist and world prices | index chart, breadth, gainers, losers, sectors | news. Below it, the AI scores: radar beside the top 10. The index tabs drive everything except the left list and the news.
 * **AI scores moved down on purpose.** On NIFTY 50, short term, stocks scoring 7-10 were higher 20 sessions later 39 % of the time, 1-3 were 59 %, all stocks about 49 %. The record is now printed above the table, and the "buy zone" wording is gone from Home. The scoring rule itself is unchanged and needs a review.

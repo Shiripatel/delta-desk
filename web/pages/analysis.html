@@ -98,7 +98,7 @@ tr.me td{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight
 <body class="dashboard">
 <header class="top"><div class="wrap">
   <div class="brand"><span aria-hidden="true">✢</span><b>Delta Desk</b><span class="tag">ANALYSIS</span></div>
-  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/quant">Quant</a><a href="/screener">Screener</a><a href="/technical">Technical</a><a href="/sniper">Sniper</a></nav>
+  <nav class="nav"><a href="/">Home</a><a href="/heatmap">Heatmap</a><a href="/news">News</a><a href="/quant">Quant</a><a href="/screener">Screener</a><a href="/technical">Technical</a><a href="/oi">OI</a><a href="/sniper">Sniper</a></nav>
   <div class="status">
     <span class="clock num" id="clock">—</span>
   </div>
@@ -201,7 +201,7 @@ tr.me td{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight
   var shell=DDStocks.mount({tab:'overview',open:function(s){go(s)},quote:function(q){if(!last||q.key!==state.symbol)return;
     last.close=q.ltp;last.high=Math.max(last.high,q.high||q.ltp);last.low=Math.min(last.low,q.low||q.ltp);if(q.volume)last.volume=q.volume;ranges();stats();
     if(area)area.update({time:dkey(last),value:q.ltp})}});
-  $('#stockTabs').addEventListener('click',function(e){var a=e.target.closest('a[data-tab]');if(!a||a.dataset.tab==='technical'||e.ctrlKey||e.metaKey)return;e.preventDefault();state.tab=a.dataset.tab;setHash(true);showSub(state.tab)});
+  $('#stockTabs').addEventListener('click',function(e){var a=e.target.closest('a[data-tab]');if(!a||a.dataset.tab==='technical'||a.dataset.tab==='oi'||e.ctrlKey||e.metaKey)return;e.preventDefault();state.tab=a.dataset.tab;setHash(true);showSub(state.tab)});
 
   /* ---- price: chart, day and 52-week range ---- */
   function dkey(b){return new Date((b.ts+19800)*1000).toISOString().slice(0,10)}

@@ -36,6 +36,8 @@ class MarketsService:
         self.watchlist = watchlist or Watchlist()
         from deltadesk.markets.fo_list import FoList
         self.fo = FoList()
+        from deltadesk.markets.oi import OiBook
+        self.oi = OiBook()
         self.news = news or NewsService()
         universe.load_cached()
 
@@ -215,6 +217,12 @@ class MarketsService:
 
     def fo_list(self) -> dict:
         return self.fo.view(lambda s: self._name(s)[2])
+
+    def oi_view(self, symbol: str, expiry: str | None = None) -> dict:
+        """Futures and option-strike open interest over the last five sessions."""
+        symbol = symbol.upper()
+        q = self.some_quotes([symbol]).get(symbol) if self.quotes.name != "synthetic" else None   # never mix made-up prices with real OI
+        return self.oi.view(symbol, expiry, q["ltp"] if q else None)
 
     def some_quotes(self, symbols: list[str], limit: int = 60) -> dict:
         """Latest quotes for the symbols a page has in view; anything the app does not know is left out."""
