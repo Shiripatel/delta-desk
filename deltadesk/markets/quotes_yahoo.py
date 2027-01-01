@@ -24,6 +24,17 @@ INDEX_SYMBOLS = {"NIFTY50": "^NSEI", "BANKNIFTY": "^NSEBANK", "SENSEX": "^BSESN"
                  "FINNIFTY": "NIFTY_FIN_SERVICE.NS", "NIFTYNEXT50": "^NSMIDCP"}   # ^NSMIDCP is Yahoo's NIFTY NEXT 50
 FX_KEYS = {f[0] for f in FX}
 CHART = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=1d&interval=5m"
+DAILY = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=5d&interval=1d"
+
+
+def last_close_before(result: dict) -> float | None:
+    """The close of the session before the quoted one. For Indian indices `chartPreviousClose` can be a day old."""
+    meta = result.get("meta") or {}
+    off = int(meta.get("gmtoffset") or 0)
+    day = (int(meta.get("regularMarketTime") or 0) + off) // 86400
+    closes = (((result.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
+    old = [c for t, c in zip(result.get("timestamp") or [], closes, strict=False) if c and (t + off) // 86400 < day]
+    return old[-1] if old else None
 
 
 class YahooQuotes:
@@ -57,14 +68,18 @@ class YahooQuotes:
 
     # ---- fetching ---------------------------------------------------------------------------
     def _fetch_chart(self, sym: str) -> dict:
-        url = CHART.format(sym=urllib.parse.quote(sym, safe="^="))
+        index = sym in INDEX_SYMBOLS.values()
+        url = (DAILY if index else CHART).format(sym=urllib.parse.quote(sym, safe="^="))
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (DeltaDesk)"})
         with urllib.request.urlopen(req, timeout=self.timeout) as r:
             data = json.load(r)
         result = (data.get("chart") or {}).get("result") or []
         if not result:
             raise ValueError("empty chart result")
-        return result[0].get("meta") or {}
+        meta = result[0].get("meta") or {}
+        if index and (prev := last_close_before(result[0])):
+            meta["chartPreviousClose"] = prev
+        return meta
 
     def _quote_from_meta(self, key: str, meta: dict) -> Quote | None:
         ltp = meta.get("regularMarketPrice")

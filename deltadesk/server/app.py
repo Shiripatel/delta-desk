@@ -522,6 +522,10 @@ def create_app(pipeline: Pipeline, cycles: int | None = None, markets: MarketsSe
     async def m_fo():
         return JSONResponse(await asyncio.to_thread(markets.fo_list))
 
+    @app.get("/markets/oi-scan")
+    async def m_oi_scan():
+        return JSONResponse(await asyncio.to_thread(markets.scan.view))
+
     @app.get("/markets/oi/{symbol}")
     async def m_oi(symbol: str, expiry: str | None = None):
         try:

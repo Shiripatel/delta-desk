@@ -106,10 +106,16 @@ class OiBook:
                         continue
                     by.setdefault(r.get("underlying_symbol", ""), []).append({
                         "key": r["instrument_key"], "type": r["instrument_type"], "strike": float(r.get("strike_price") or 0),
-                        "expiry": ist(r["expiry"] / 1000).date().isoformat(), "lot": int(r.get("lot_size") or 0), "name": r["trading_symbol"]})  # noqa: E501
+                        "expiry": ist(r["expiry"] / 1000).date().isoformat(), "lot": int(r.get("lot_size") or 0), "name": r["trading_symbol"],  # noqa: E501
+                        "under": r.get("underlying_key", ""), "stock": r.get("underlying_type") == "EQUITY"})
                 self._master = (today, by)
             rows = self._master[1].get(INDEX.get(symbol, symbol), [])
         return sorted((r for r in rows if r["expiry"] >= today), key=lambda r: (r["expiry"], r["strike"]))
+
+    def stocks(self) -> list[str]:
+        """Every stock with live futures."""
+        self.contracts("")
+        return sorted(s for s, rows in self._master[1].items() if any(r["type"] == "FUT" and r["stock"] for r in rows))
 
     # ---- candles -------------------------------------------------------------------------------------
     def _open(self) -> bool:

@@ -100,3 +100,8 @@ def test_service_never_mixes_made_up_prices_with_real_oi():
     m = MarketsService()
     m.oi = _book()
     assert m.quotes.name == "synthetic" and m.oi_view("ABC")["spot"] == 104
+
+
+def test_scan_route_and_controls():
+    with _client() as c:
+        assert set(c.get("/markets/oi-scan").json()) >= {"groups", "score", "rule"} and 'id="scGroups"' in c.get("/oi?view=scan").text

@@ -3,8 +3,8 @@
   DD.boot();DD.ticker();
   const $=id=>document.getElementById(id),{esc,fmt,pct}=DD;
   const p=new URLSearchParams(location.search);
-  const st={s:(p.get('s')||'NIFTY50').toUpperCase(),e:p.get('e')||'',k:+p.get('k')||0,side:p.get('side')==='PE'?'PE':'CE'};
-  const IX=[['NIFTY50','NIFTY 50'],['BANKNIFTY','BANK NIFTY'],['FINNIFTY','FIN NIFTY'],['MIDCPNIFTY','MIDCAP']];
+  const st={scan:p.get('view')==='scan',s:(p.get('s')||'NIFTY50').toUpperCase(),e:p.get('e')||'',k:+p.get('k')||0,side:p.get('side')==='PE'?'PE':'CE'};
+  const IX=[['','All stocks'],['NIFTY50','NIFTY 50'],['BANKNIFTY','BANK NIFTY'],['FINNIFTY','FIN NIFTY'],['MIDCPNIFTY','MIDCAP']];
   const HELP={'Long buildup':'Price up, OI up: new buyers are pushing','Short buildup':'Price down, OI up: new sellers are pushing. For an option this is writing, but time decay also lowers the price',
     'Short covering':'Price up, OI down: sellers are closing','Long unwinding':'Price down, OI down: buyers are closing','Little change':'Too small a move to read',
     'Rollover':'Around monthly expiry. The expired month is no longer listed, so this change is not complete'};
@@ -16,9 +16,9 @@
   const strike=k=>fmt(k,k%1?1:0);
   let d=null,ct=null,req=0,creq=0,span=1,chart,pxChart,oiS,pxS;
 
-  const url=()=>{const q=new URLSearchParams({s:st.s});if(st.e)q.set('e',st.e);if(st.k){q.set('k',st.k);q.set('side',st.side)}return '/oi?'+q};
-  const shell=DDStocks.mount({tab:'oi',open:go});
-  function go(s){Object.assign(st,{s,e:'',k:0,side:'CE'});history.pushState(null,'',url());load()}
+  const url=()=>{if(st.scan)return '/oi?view=scan';const q=new URLSearchParams({s:st.s});if(st.e)q.set('e',st.e);if(st.k){q.set('k',st.k);q.set('side',st.side)}return '/oi?'+q};
+  const shell=DDStocks.mount({tab:'oi',open:go,again:()=>st.scan});
+  function go(s){Object.assign(st,{scan:!s,s:s||st.s,e:'',k:0,side:'CE'});history.pushState(null,'',url());load()}
 
   /* five bars, one a session: up when OI was added, down and pale when it left. Square root, so small strikes stay readable */
   function bars(days,max){const w=56/5;return '<svg viewBox="0 0 56 22" aria-hidden="true"><line x1="0" x2="56" y1="11" y2="11"/>'+days.map(([x,v],i)=>{if(!v)return '';
@@ -64,8 +64,29 @@
       $('ctSum').innerHTML='<b>'+x.days.length+' sessions:</b> OI '+lakh(o.oi_chg,true)+' lakh'+big(o.oi_pct)+', price '+pct(o.price_pct)+'. <b>Last session:</b> '+esc(last.label||'no reading')+'.';
       $('ctSum').title=HELP[last.label]||'';$('ctDays').innerHTML=rows(x.days,'Price')}).catch(()=>{if(id===creq)$('ctSum').textContent='No history for this contract'})}
 
-  function load(quiet){const id=++req;shell.show(st.s);shell.tabs('oi');
-    $('ixs').innerHTML=IX.map(x=>'<button data-s="'+x[0]+'" aria-pressed="'+(x[0]===st.s)+'">'+x[1]+'</button>').join('');
+  /* every stock by reading, and what followed each reading */
+  let sc=null,which='strong',wide={};
+  function paintScan(){if(!sc)return;
+    const strong=which==='strong',r=sc.rule,n=10;
+    $('scMeta').textContent=sc.busy?'Reading '+sc.busy.done+' of '+sc.busy.total+' stocks…':sc.asof?day(sc.asof)+' close · '+sc.stocks+' stocks · NIFTY futures '+pct(sc.nifty):'First scan starts when the server is online';
+    $('scWhich').title='Strong: price moved '+r.price+' % or more, OI '+r.oi+' % or more, and volume at least '+r.volume+' times its 20-day average';
+    $('scGroups').innerHTML=sc.groups.map(g=>{const all=g.rows.filter(x=>!strong||x.strong),rows=wide[g.label]?all:all.slice(0,n);
+      return '<section><h2 title="'+esc(HELP[g.label])+'">'+g.label+' <span class="ta-meta">'+all.length+'</span></h2>'+(rows.length?'<table class="dy"><thead><tr><th>Stock</th><th>Price</th><th>OI</th><th title="Traded volume against its 20-day average">Volume</th></tr></thead><tbody>'+rows.map(x=>
+        '<tr data-s="'+esc(x.symbol)+'"><td><a href="/oi?s='+encodeURIComponent(x.symbol)+'">'+esc(x.symbol)+'</a></td><td class="'+tone(x.pct)+'">'+pct(x.pct)+'</td><td>'+pct(x.oi_pct)+'</td><td>'+(x.vol_x==null?'—':fmt(x.vol_x,1)+'×')+'</td></tr>').join('')+'</tbody></table>':'<p class="msg">'+(sc.rollover?'No reading around monthly expiry':'None')+'</p>')+
+        (all.length>rows.length?'<button type="button" class="more" data-g="'+g.label+'">Show all '+all.length+'</button>':'')+'</section>'}).join('');
+    $('scNote').textContent=sc.since?'average gain over NIFTY after '+r.cost+' % costs · since '+day(sc.since):'';
+    $('score').innerHTML=sc.asof?'<thead><tr><th>Reading</th><th>Next day</th><th>3 days</th><th>5 days</th><th>Verdict</th></tr></thead><tbody>'+sc.score[which].map(x=>{
+      const v=x.after.map(a=>a.verdict),best=v.every(y=>y===v[0])?v[0]:x.after.map(a=>a.h+'d '+a.verdict.toLowerCase()).join(', ');
+      return '<tr><td>'+x.label+'</td>'+x.after.map(a=>'<td title="'+a.cases+' cases on '+a.days+' days'+(a.cases?', '+a.won+' % gained':'')+'">'+(a.cases?pct(a.avg)+' <span class="ta-meta">'+a.cases+'</span>':'—')+'</td>').join('')+'<td title="Needs '+r.cases+' cases on '+r.days+' separate days">'+best+'</td></tr>'}).join('')+'</tbody>':'';
+    $('note').textContent='Buildup and covering readings are scored on the side they are said to favour · small number = cases · past results, not a forecast or advice'}
+  function loadScan(quiet){const id=++req;$('oiBody').hidden=true;$('msg').hidden=!!quiet;$('msg').textContent='Loading…';document.title='Delta Desk · Open interest scan';
+    return DD.get('/markets/oi-scan').then(x=>{if(id!==req)return;sc=x;$('msg').hidden=true;$('scan').hidden=false;paintScan();
+      if(x.busy)setTimeout(()=>{if(st.scan&&id===req)loadScan(true)},4000)}).catch(()=>{if(id===req&&!quiet){$('msg').textContent='The scan is not reachable'}})}
+
+  function load(quiet){document.querySelector('.ta.stock').classList.toggle('scanning',st.scan);
+    $('ixs').innerHTML=IX.map(x=>'<button data-s="'+x[0]+'" aria-pressed="'+(st.scan?!x[0]:x[0]===st.s)+'">'+x[1]+'</button>').join('');
+    if(st.scan)return loadScan(quiet);
+    $('scan').hidden=true;const id=++req;shell.show(st.s);shell.tabs('oi');
     if(!quiet){$('oiBody').hidden=true;$('exps').innerHTML='';$('note').textContent='';$('msg').hidden=false;$('msg').textContent='Loading open interest…'}
     document.title='Delta Desk · '+st.s+' open interest';
     return fetch('/markets/oi/'+encodeURIComponent(st.s)+(st.e?'?expiry='+st.e:'')).then(r=>r.json()).then(x=>{if(id!==req)return;
@@ -76,9 +97,12 @@
     }).catch(e=>{if(id===req&&!quiet){$('oiBody').hidden=true;$('msg').hidden=false;$('msg').textContent=e.message}})}
 
   $('span').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!d)return;span=+b.dataset.n;$('span').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));paint()});
-  $('ixs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.s!==st.s)go(b.dataset.s)});
+  $('ixs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.getAttribute('aria-pressed')!=='true')go(b.dataset.s)});
+  $('scWhich').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;which=b.dataset.w;wide={};$('scWhich').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));paintScan()});
+  $('scGroups').addEventListener('click',e=>{const m=e.target.closest('.more');if(m){wide[m.dataset.g]=true;return paintScan()}
+    const t=e.target.closest('tr[data-s]');if(!t||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();go(t.dataset.s);window.scrollTo(0,0)});
   $('exps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.e=b.dataset.e;history.pushState(null,'',url());load()});
   $('chain').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k,b.dataset.side)});
-  window.addEventListener('popstate',()=>{const q=new URLSearchParams(location.search);Object.assign(st,{s:(q.get('s')||'NIFTY50').toUpperCase(),e:q.get('e')||'',k:+q.get('k')||0,side:q.get('side')==='PE'?'PE':'CE'});load()});
-  load();setInterval(()=>{if(!document.hidden&&d)load(true)},180000);
+  window.addEventListener('popstate',()=>{const q=new URLSearchParams(location.search);Object.assign(st,{scan:q.get('view')==='scan',s:(q.get('s')||'NIFTY50').toUpperCase(),e:q.get('e')||'',k:+q.get('k')||0,side:q.get('side')==='PE'?'PE':'CE'});load()});
+  load();setInterval(()=>{if(!document.hidden&&(d||st.scan))load(true)},180000);
 })();

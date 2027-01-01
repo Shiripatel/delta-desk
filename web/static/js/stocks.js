@@ -67,7 +67,7 @@ window.DDStocks=(function(){
       asking=false;
       if(ok&&!window.__live)prices();   // lines scrolled into view meanwhile
     }
-    const go=s=>{box.value='';box.blur();if(document.activeElement)document.activeElement.blur();if(s!==current)o.open(s);else paint();window.scrollTo(0,0)};
+    const go=s=>{box.value='';box.blur();if(document.activeElement)document.activeElement.blur();if(s!==current||(o.again&&o.again()))o.open(s);else paint();window.scrollTo(0,0)};
     list.addEventListener('scroll',()=>{clearTimeout(scrolling);scrolling=setTimeout(prices,150)});
     list.addEventListener('toggle',prices,true);
     list.addEventListener('click',e=>{const a=e.target.closest('a[data-s]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();go(a.dataset.s)});

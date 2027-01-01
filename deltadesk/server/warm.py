@@ -37,6 +37,9 @@ class Warmer:
         fo = getattr(m, "fo", None)
         if fo is not None and fo.due():   # the F&O list is reviewed every 15 days (SEBI / NSE revise eligibility)
             self._step("F&O list review", lambda: self.log(f"warm: F&O review {fo.review()}"))
+        scan = getattr(m, "scan", None)
+        if scan is not None and m.quotes.name != "synthetic":
+            scan.start(self.log)          # its own thread: a full pass takes about two minutes, once a session
         self._step("indices", m.indices)
         self._step("news", lambda: m.news.refresh())
         try:

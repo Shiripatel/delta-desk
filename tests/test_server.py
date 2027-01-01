@@ -20,6 +20,7 @@ def _client():
     d = Path(tempfile.mkdtemp())
     os.environ["DD_SNIPER_CFG"] = str(d / "sniper.json")      # the sniper desk config must not touch the repo's data/
     os.environ["DD_RESEARCH_STORE"] = str(d / "research.json")
+    os.environ["DD_OI_SCAN"] = str(d / "oi_scan.json")
     s = Settings(feed="synthetic", cycle_seconds=30, _env_file=None)
     from deltadesk.markets.service import MarketsService
     from deltadesk.markets.watchlist import Watchlist as WL

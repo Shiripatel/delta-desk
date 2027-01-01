@@ -1,12 +1,20 @@
 # Delta Desk handoff
 
-## 2 January 2027 (latest): Open interest
+## 2 January 2027 (latest): OI scan of all F&O stocks, and its record
+
+* **`/oi?view=scan`** ("All stocks" on the OI page): the last finished session's stocks in four groups, and under it what each reading returned 1, 3 and 5 sessions later against NIFTY futures, after an assumed 0.1 % cost. API: `GET /markets/oi-scan`. Code: `deltadesk/markets/oi_scan.py`.
+* **Strong** = price 1 %, OI 3 % and cash volume 1.2 times its 20-session average, all together. These limits are a first choice, not tuned.
+* **Record**: `data/oi_scan.json` (not in git), one entry a session, never rewritten, starting 30 December 2026. The warm loop checks every 30 minutes and a full pass takes about 2 minutes (900 paced requests). Missed sessions are filled in later, but days before a monthly expiry lose their reading if the scan first runs after it. Keep the file: readings cannot be rebuilt after that.
+* **Verdict** stays "Unproven" below 300 cases on 40 separate days. The test is on daily averages, because stocks on one day move together. So far there are two days of outcomes: too few to say anything.
+* **Fixed: index day change was wrong.** Yahoo's previous close for Indian indices was a session old (NIFTY showed +0.78 % on 1 January; it fell 0.14 %). `quotes_yahoo.py` now takes the last daily close before the quoted day. Stocks were not affected.
+
+## 2 January 2027: Open interest
 
 * **`/oi?s=SYMBOL&e=EXPIRY&k=STRIKE&side=CE`**, in the menu as OI and as a tab on every stock: futures by day with the price and OI reading, calls and puts by strike with five sessions of change, and one contract followed in 30-minute steps.
 * **Data is real and needs no login**: `deltadesk/markets/oi.py` reads Upstox's public instrument master and candle history, which carries OI. Cached 3 minutes in market hours. Today's candle comes from the intraday service; that path is tested offline only, so check it on the next trading day.
 * Futures add up three expiries. Days up to the last monthly expiry (the last Tuesday) read "Rollover", because the expired month is no longer listed.
 * Option readings use the option's own price, which also falls with time. Near expiry most strikes read "Short buildup" for that reason.
-* Not done: a scan of all 224 stocks by buildup, and a record of what happened after each reading. Do the record before treating any reading as a signal. The put/call ratio on Sniper still uses synthetic data.
+* The put/call ratio on Sniper still uses synthetic data.
 
 ## 31 December 2026: Home shows the market first
 

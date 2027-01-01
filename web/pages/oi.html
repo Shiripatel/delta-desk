@@ -51,9 +51,17 @@
 .dy tr:last-child td{border-bottom:0}
 .wrapx{overflow-x:auto}
 .sum{margin:8px 0;font-size:var(--fs-2);color:var(--ink)}.sum b{font-weight:600}
+.grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.grp > section{min-width:0;border-bottom:1px solid var(--line-2)}.grp > section:nth-child(even){border-left:1px solid var(--line-2)}
+.grp h2{font:var(--section-title);margin:0;padding:8px}
+.grp tr[data-s]{cursor:pointer}.grp tr[data-s]:hover{background:var(--fill)}.grp td a{font-weight:600;color:var(--ink)}
+.stock .grp table.dy{table-layout:fixed}.stock .grp .dy :is(th,td):last-child{text-align:right}
+.more{padding:4px 8px;font:500 var(--fs-1)/24px var(--sans);color:var(--accent-deep)}
+.scanning .ta-top,.scanning .ta-tabs,.scanning #exps{display:none}
 .msg{margin:0;padding:16px var(--space);color:var(--ink-3)}
 @media(max-width:1240px){.oi-main{grid-template-columns:minmax(0,1fr)}.oi-main > div + div{border-left:0;border-top:1px solid var(--line-2)}}
 @media(max-width:620px){
+  .stock #score :is(th,td){padding-inline:4px}  .grp{grid-template-columns:minmax(0,1fr)}.grp > section:nth-child(even){border-left:0}
   .kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi > div{border-left:0;border-top:1px solid var(--line)}
   .cr{grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr)}.cr button,.cr.head > span{padding:0 6px;gap:4px;height:40px}
   .cr .ce,.cr .pe{grid-template-columns:repeat(2,minmax(0,1fr))}.cr svg,.cr .d5{display:none}.pk button{padding-block:9px}
@@ -84,6 +92,11 @@
   <nav class="ta-tabs" id="stockTabs" aria-label="Stock views"></nav>
 
   <div class="oi-bar"><span class="pk" id="ixs" role="group" aria-label="Index"></span><span class="pk" id="exps" role="group" aria-label="Expiry"></span></div>
+  <div id="scan" hidden>
+    <div class="oi-bar"><span class="ta-meta" id="scMeta"></span><span class="pk" id="scWhich" role="group" aria-label="Readings shown"><button data-w="strong" aria-pressed="true">Strong only</button><button data-w="all" aria-pressed="false">All</button></span></div>
+    <div class="grp num" id="scGroups"></div>
+    <div class="ta-sec"><h2>Did it work? <span class="ta-meta" id="scNote"></span></h2><div class="wrapx"><table class="dy num" id="score"></table></div></div>
+  </div>
   <div id="oiBody" hidden>
     <div class="kpi num" id="kpi"></div>
     <div class="ta-sec"><h2>Futures <span class="ta-meta" id="futMeta"></span></h2><div class="wrapx"><table class="dy num" id="fut"></table></div></div>

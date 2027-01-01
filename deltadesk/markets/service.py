@@ -38,6 +38,8 @@ class MarketsService:
         self.fo = FoList()
         from deltadesk.markets.oi import OiBook
         self.oi = OiBook()
+        from deltadesk.markets.oi_scan import OiScan
+        self.scan = OiScan(self.oi)
         self.news = news or NewsService()
         universe.load_cached()
 
